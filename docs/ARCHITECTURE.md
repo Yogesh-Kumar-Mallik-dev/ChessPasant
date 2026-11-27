@@ -1,12 +1,12 @@
 # System Architecture
 
-This document details the architectural design, component topology, concurrency model, data flow, and persistence schemas powering the ChessNova platform.
+This document details the architectural design, component topology, concurrency model, data flow, and persistence schemas powering the ChessPasant platform.
 
 ---
 
 ## 1. Architectural Philosophy: Strict Server Authority
 
-Online chess platforms face unique vulnerabilities: client-side tampering, invalid position injection, desynchronized clocks, and clock-freezing cheats. ChessNova is designed around strict **Server Authority**:
+Online chess platforms face unique vulnerabilities: client-side tampering, invalid position injection, desynchronized clocks, and clock-freezing cheats. ChessPasant is designed around strict **Server Authority**:
 
 1. **Clients Do Not Transmit FENs or Board States**: Clients only send move intents (e.g., `{ "from": "e2", "to": "e4", "promotion": "q" }`).
 2. **Server Validates Against Internal State**: The server holds the canonical `chess.Game` struct in memory, verifies player authorization, turns, and moves via the pure Go engine, executes the state transition, recalculates remaining clock time, and broadcasts the authoritative outcome.
@@ -15,8 +15,8 @@ Online chess platforms face unique vulnerabilities: client-side tampering, inval
 ```
 +---------------+           Move Intent (e2 -> e4)         +--------------------+
 |               | ---------------------------------------> |                    |
-| Browser /     |                                          | ChessNova Server   |
-| Web Client    | <--------------------------------------- | (internal/game)    |
+| Browser /     |                                          | ChessPasant Server |
+| Web / Flutter | <--------------------------------------- | (internal/game)    |
 |               |   Authoritative Move Broadcast + Clock   |                    |
 +---------------+                                          +--------------------+
 ```
@@ -25,7 +25,7 @@ Online chess platforms face unique vulnerabilities: client-side tampering, inval
 
 ## 2. Monolith Module Structure (`apps/server`)
 
-ChessNova uses a modular Go monolith where domain boundaries are clearly defined with minimal coupling:
+ChessPasant uses a modular Go monolith where domain boundaries are clearly defined with minimal coupling:
 
 ```text
 apps/server/
@@ -118,7 +118,7 @@ Client White                     Server                           Client Black
 
 ## 5. Persistence & Database Schemas
 
-ChessNova uses **MongoDB** as its primary persistent store and **Redis** for ephemeral matchmaking tickets and caching.
+ChessPasant uses **MongoDB** as its primary persistent store and **Redis** for ephemeral matchmaking tickets and caching.
 
 ### 5.1 MongoDB Collections
 
@@ -190,7 +190,7 @@ The authoritative immutable ledger of played matches.
     }
   ],
   "finalFen": "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3",
-  "pgn": "[Event \"ChessNova Live\"]\n[Site \"ChessNova\"]\n...",
+  "pgn": "[Event \"ChessPasant Live\"]\n[Site \"ChessPasant\"]\n...",
   "startedAt": "2026-10-09T01:10:00Z",
   "finishedAt": "2026-10-09T01:14:00Z"
 }

@@ -8,6 +8,7 @@ import '../widgets/chess_board.dart';
 import '../widgets/eval_bar.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/navigation_dock.dart';
+import '../widgets/confirm_dialog.dart';
 import '../theme/app_theme.dart';
 import '../api/api_client.dart';
 import '../chess/game_archive.dart';
@@ -162,6 +163,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _searchTimer?.cancel();
     _pollTimer?.cancel();
+    if (_isSearchingMatch) {
+      ApiClient().leaveMatchmaking();
+    }
     _evalDebounceTimer?.cancel();
     _authUsernameCtrl.dispose();
     _authEmailCtrl.dispose();
@@ -286,12 +290,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
       _searchTimer?.cancel();
       _searchTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
         setState(() => _searchWaitSec++);
       });
 
       _pollTimer?.cancel();
       _pollTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) async {
         final status = await ApiClient().getMatchmakingStatus();
+        if (!mounted) return;
         if (status != null && status['status'] == 'matched') {
           _cancelMatchmaking();
           final gameId = status['gameId']?.toString() ?? '';
@@ -323,6 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _searchTimer?.cancel();
     _pollTimer?.cancel();
     ApiClient().leaveMatchmaking();
+    if (!mounted) return;
     setState(() {
       _isSearchingMatch = false;
       _searchWaitSec = 0;
@@ -1977,43 +1984,79 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _onDockTabSelected(int index) async {
+    if (index == _currentTabIndex) return;
+    if (_isSearchingMatch) {
+      final cancelSearch = await showStudioConfirmDialog(
+        context,
+        title: 'Cancel Matchmaking?',
+        message: 'You are currently searching for an opponent. Switching tabs will cancel your search.',
+        confirmLabel: 'Cancel Search',
+        cancelLabel: 'Keep Searching',
+      );
+      if (!cancelSearch || !mounted) return;
+      _cancelMatchmaking();
+    }
+    setState(() => _currentTabIndex = index);
+  }
+
   // ==========================================
   // MAIN BUILD
   // ==========================================
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Active Tab Content
-          IndexedStack(
-            index: _currentTabIndex,
-            children: [
-              _buildPlayTab(),
-              _buildOnlineTab(),
-              _buildPuzzlesTab(),
-              _buildAnalysisTab(),
-              _buildProfileTab(),
-            ],
-          ),
-
-          // Floating Signature Bottom Navigation Dock
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: NavigationDock(
-              currentIndex: _currentTabIndex,
-              onTabSelected: (index) {
-                setState(() => _currentTabIndex = index);
-              },
+    return PopScope(
+      canPop: !_showLeaderboard && !_isSearchingMatch,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (_showLeaderboard) {
+          setState(() => _showLeaderboard = false);
+          return;
+        }
+        if (_isSearchingMatch) {
+          final cancelSearch = await showStudioConfirmDialog(
+            context,
+            title: 'Cancel Matchmaking?',
+            message: 'You are currently searching for an opponent.',
+            confirmLabel: 'Cancel Search',
+            cancelLabel: 'Keep Searching',
+          );
+          if (cancelSearch && mounted) {
+            _cancelMatchmaking();
+          }
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Stack(
+          children: [
+            // Active Tab Content
+            IndexedStack(
+              index: _currentTabIndex,
+              children: [
+                _buildPlayTab(),
+                _buildOnlineTab(),
+                _buildPuzzlesTab(),
+                _buildAnalysisTab(),
+                _buildProfileTab(),
+              ],
             ),
-          ),
 
-          // Optional Modal for Leaderboard (Triggered via Profile)
-          if (_showLeaderboard) _buildLeaderboardOverlay(),
-        ],
+            // Floating Signature Bottom Navigation Dock
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: NavigationDock(
+                currentIndex: _currentTabIndex,
+                onTabSelected: _onDockTabSelected,
+              ),
+            ),
+
+            // Optional Modal for Leaderboard (Triggered via Profile)
+            if (_showLeaderboard) _buildLeaderboardOverlay(),
+          ],
+        ),
       ),
     );
   }

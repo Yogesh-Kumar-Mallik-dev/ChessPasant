@@ -6,6 +6,7 @@ import '../chess/game_archive.dart';
 import '../audio/sounds.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/app_icon.dart';
+import '../widgets/confirm_dialog.dart';
 import '../theme/app_theme.dart';
 
 class PassAndPlayScreen extends StatefulWidget {
@@ -59,7 +60,7 @@ class _PassAndPlayScreenState extends State<PassAndPlayScreen> {
   void _startClock() {
     _clockTicker?.cancel();
     _clockTicker = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (_isGameOver) return;
+      if (!mounted || _isGameOver) return;
       setState(() {
         if (_liveTurn == PieceColor.white) {
           _whiteTimeMs = (_whiteTimeMs - 100).clamp(0, 36000000);
@@ -323,7 +324,22 @@ class _PassAndPlayScreenState extends State<PassAndPlayScreen> {
     final isTopTurn = _liveTurn == topColor && !_isGameOver;
     final isBottomTurn = _liveTurn == bottomColor && !_isGameOver;
 
-    return Scaffold(
+    return PopScope(
+      canPop: _isGameOver || _boardHistory.length <= 1,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final leave = await showStudioConfirmDialog(
+          context,
+          title: 'Leave Pass & Play?',
+          message: 'Your current local game is still in progress. Leave without saving?',
+          confirmLabel: 'Leave Match',
+          cancelLabel: 'Stay',
+        );
+        if (leave && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceCard,
@@ -356,15 +372,42 @@ class _PassAndPlayScreenState extends State<PassAndPlayScreen> {
           IconButton(
             icon: const AppIcon(name: 'rotate-ccw', size: 16, color: AppColors.textMuted),
             tooltip: 'Reset Game',
-            onPressed: _resetGame,
+            onPressed: () async {
+              if (!_isGameOver && _boardHistory.length > 1) {
+                final ok = await showStudioConfirmDialog(
+                  context,
+                  title: 'Reset Match?',
+                  message: 'Are you sure you want to reset the current Pass & Play game?',
+                  confirmLabel: 'Reset',
+                  cancelLabel: 'Cancel',
+                );
+                if (!ok || !mounted) return;
+              }
+              _resetGame();
+            },
           ),
           IconButton(
             icon: const AppIcon(name: 'flag', size: 16, color: AppColors.red),
             tooltip: 'Resign Current Turn',
-            onPressed: () {
-              final winner = _liveTurn == PieceColor.white ? 'black' : 'white';
-              _onMatchFinished(winner: winner, reason: '${_liveTurn.name.toUpperCase()} resigned the match.');
-            },
+            onPressed: _isGameOver
+                ? null
+                : () async {
+                    final turnLabel = _liveTurn == PieceColor.white ? 'White' : 'Black';
+                    final ok = await showStudioConfirmDialog(
+                      context,
+                      title: 'Resign as $turnLabel?',
+                      message: '$turnLabel will forfeit the current Pass & Play match.',
+                      confirmLabel: 'Resign',
+                      cancelLabel: 'Cancel',
+                    );
+                    if (ok && mounted) {
+                      final winner = _liveTurn == PieceColor.white ? 'black' : 'white';
+                      _onMatchFinished(
+                        winner: winner,
+                        reason: '${_liveTurn.name.toUpperCase()} resigned the match.',
+                      );
+                    }
+                  },
           ),
         ],
       ),
@@ -525,6 +568,7 @@ class _PassAndPlayScreenState extends State<PassAndPlayScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

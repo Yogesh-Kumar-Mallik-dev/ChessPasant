@@ -1,6 +1,6 @@
 # REST API & WebSocket Protocol Reference
 
-This document provides the complete API reference for ChessNova's REST endpoints and real-time bidirectional WebSocket protocol.
+This document provides the complete API reference for ChessPasant's REST endpoints and real-time bidirectional WebSocket protocol.
 
 ---
 

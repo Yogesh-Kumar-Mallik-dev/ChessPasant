@@ -1,6 +1,6 @@
 # Elo Rating System & Dynamic Matchmaking
 
-ChessNova adopts an accessible, progressive rating curve modeled directly after **Chess.com** rather than Lichess (which defaults to 1500). This provides beginner-friendly onboarding, meaningful progression milestones, and anti-deflationary floor clamping.
+ChessPasant adopts an accessible, progressive rating curve modeled directly after **Chess.com** rather than Lichess (which defaults to 1500). This provides beginner-friendly onboarding, meaningful progression milestones, and anti-deflationary floor clamping.
 
 ---
 

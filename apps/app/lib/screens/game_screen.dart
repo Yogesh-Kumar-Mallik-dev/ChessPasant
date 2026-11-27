@@ -6,6 +6,7 @@ import '../chess/game_archive.dart';
 import '../audio/sounds.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/app_icon.dart';
+import '../widgets/confirm_dialog.dart';
 import '../theme/app_theme.dart';
 import '../websocket/game_socket.dart';
 
@@ -66,9 +67,15 @@ class _GameScreenState extends State<GameScreen> {
     _socket = GameSocketClient(
       gameId: widget.gameId,
       token: widget.token,
-      onConnected: () => setState(() => _isConnected = true),
-      onDisconnected: () => setState(() => _isConnected = false),
-      onError: (_) => setState(() => _isConnected = false),
+      onConnected: () {
+        if (mounted) setState(() => _isConnected = true);
+      },
+      onDisconnected: () {
+        if (mounted) setState(() => _isConnected = false);
+      },
+      onError: (_) {
+        if (mounted) setState(() => _isConnected = false);
+      },
       onMessage: _handleServerMessage,
     );
     _socket!.connect();
@@ -77,7 +84,7 @@ class _GameScreenState extends State<GameScreen> {
   void _startClockTimer() {
     _clockTimer?.cancel();
     _clockTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (_isGameOver || !_isConnected) return;
+      if (!mounted || _isGameOver || !_isConnected) return;
       setState(() {
         if (_turn == PieceColor.white) {
           _whiteTimeMs = (_whiteTimeMs - 100).clamp(0, 3600000);
@@ -89,6 +96,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _handleServerMessage(Map<String, dynamic> msg) {
+    if (!mounted) return;
     final type = msg['type'] as String?;
 
     if (type == 'state' || type == 'init') {
@@ -324,7 +332,24 @@ class _GameScreenState extends State<GameScreen> {
     final displayLastMove = currentEntry != null ? currentEntry['lastMove'] as LastMoveInfo? : _liveLastMove;
     final displayTurn = currentEntry != null ? currentEntry['turn'] as PieceColor : _turn;
 
-    return Scaffold(
+    return PopScope(
+      canPop: _isGameOver,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final leave = await showStudioConfirmDialog(
+          context,
+          title: 'Leave Active Match?',
+          message:
+              'Leaving an ongoing online match will resign the game and forfeit rating points.',
+          confirmLabel: 'Resign & Leave',
+          cancelLabel: 'Stay',
+        );
+        if (leave && context.mounted) {
+          _socket?.resign();
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceCard,
@@ -355,9 +380,20 @@ class _GameScreenState extends State<GameScreen> {
           IconButton(
             icon: const AppIcon(name: 'flag', size: 18, color: AppColors.textMuted),
             tooltip: 'Resign',
-            onPressed: () {
-              _socket?.resign();
-            },
+            onPressed: _isGameOver
+                ? null
+                : () async {
+                    final confirm = await showStudioConfirmDialog(
+                      context,
+                      title: 'Resign Match?',
+                      message: 'Are you sure you want to resign this online match?',
+                      confirmLabel: 'Resign',
+                      cancelLabel: 'Cancel',
+                    );
+                    if (confirm && mounted) {
+                      _socket?.resign();
+                    }
+                  },
           ),
         ],
       ),
@@ -518,6 +554,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

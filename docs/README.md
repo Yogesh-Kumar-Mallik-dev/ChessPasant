@@ -2,7 +2,7 @@
 
 Welcome to the comprehensive documentation suite for **ChessPasant**, a next-generation, server-authoritative online chess platform and analysis laboratory.
 
-ChessPasant combines a 100% FIDE-compliant pure Go chess rules engine, a high-performance Stockfish 19 UCI game evaluation and review system, real-time WebSocket gameplay, dynamic Redis matchmaking, Chess.com-adapted Elo rating curves (starting at 400 with a 100 floor), and a modern SvelteKit + Tailwind CSS "Midnight Slate" client.
+ChessPasant combines a 100% FIDE-compliant pure Go chess rules engine, a high-performance Stockfish 19 UCI game evaluation and review system, real-time WebSocket gameplay, dynamic Redis matchmaking, Chess.com-adapted Elo rating curves (starting at 400 with a 100 floor), a SvelteKit + Tailwind CSS web client (`apps/web`), and a true native multiplatform Flutter app (`apps/app`).
 
 ---
 
@@ -18,19 +18,19 @@ Explore the detailed architecture, specifications, and operational manuals:
 | **[Rating & Matchmaking](./RATING_AND_MATCHMAKING.md)** | Chess.com-adapted Elo formulas (400 baseline, 100 floor, K-32), time-control categories, Redis matchmaking queues, expanding tolerance windows. |
 | **[REST API & WebSocket Protocol](./API_AND_WEBSOCKET_PROTOCOL.md)** | Full specification for HTTP endpoints (Auth, Games, Review, Puzzles, Leaderboards, Profiles, External Sync) and bidirectional WebSocket events. |
 | **[Security & Data Practices](./SECURITY_AND_DATA_PRACTICES.md)** | JWT authentication, bcrypt passwords, ownership authorization, S3-compatible avatar storage, magic-byte sniffing, and security headers. |
-| **[Frontend & UI/UX Design System](./FRONTEND_AND_UI_DESIGN.md)** | SvelteKit client architecture, dynamic multi-theme engine, custom vector Staunton SVG pieces, viewport clamping, desktop review layout, and local guest archives. |
+| **[Frontend & UI/UX Design System](./FRONTEND_AND_UI_DESIGN.md)** | SvelteKit web client & Flutter native app (`apps/app`) architecture, Studio Noir & multi-theme systems, vector Staunton SVG pieces, viewport clamping, and local guest archives. |
 | **[Bot Persona & Personality Blueprint](./BOT_PERSONA_BLUEPRINT.md)** | Architecture for human-like bots, phase blunder curves, sacrifice biases, tactical vs positional heuristics, and trash-talk engine. |
-| **[Operations & Orchestration](./OPERATIONS_AND_SCRIPTS.md)** | Developer lifecycle runbook via `./script.sh` (`dev`, `build`, `check`, `test`, `deps`, `envi`, `uenvi`, `flush`, `desktop`, `desktop-build`, `engine`), Docker compose, and environment setup. |
+| **[Operations & Orchestration](./OPERATIONS_AND_SCRIPTS.md)** | Developer lifecycle runbook via `./script.sh` (`dev`, `build`, `check`, `test`, `deps`, `envi`, `uenvi`, `flush`, `app`, `engine`, `desktop`), Docker compose, CI/CD workflows, and environment setup. |
 
 ---
 
 ## High-Level Topology
 
 ```
-                              [ Web Browser / Client ]
-                             /                        \
-                  HTTP REST /                          \ Real-Time WebSocket
-                           v                            v
+                        [ Web (SvelteKit) / Native App (Flutter) ]
+                                  /                  \
+                       HTTP REST /                    \ Real-Time WebSocket
+                                v                      v
                ┌──────────────────────────────────────────────┐
                │        ChessPasant Modular Go Monolith       │
                │                   (apps/server)              │
@@ -74,6 +74,14 @@ Explore the detailed architecture, specifications, and operational manuals:
 - **Audio**: Web Audio API / Synthesized sound engine
 - **Local Persistence**: Browser `localStorage` for guest game preservation and review
 
+### Native Multiplatform App (`apps/app`)
+- **Framework**: Flutter 3 / Dart 3 (`linux`, `android`, `windows`, `macos`, `ios`)
+- **Theme**: Studio Noir Monochrome (`AppColors`) with floating glassmorphic `NavigationDock`
+- **Networking & Realtime**: `dio` (REST) + `web_socket_channel` (WebSockets)
+- **Rendering & Audio**: `flutter_svg` (vector Staunton pieces & icons), `chess` (local move validation), `audioplayers`
+- **Local Persistence**: `shared_preferences` (`GameArchive` for offline/post-game analysis)
+
 ### Infrastructure & Operations
-- **Containerization**: Docker Compose (`mongo:7`, `redis:7-alpine`)
+- **Containerization**: Docker Compose (`mongo:7`, `redis:7-alpine`, `minio/minio`)
 - **Lifecycle Orchestration**: Cross-platform scripts (`script.sh` / `script.ps1`)
+- **CI/CD & Releases**: GitHub Actions (`ci-cd.yml` & `native-release.yml`)

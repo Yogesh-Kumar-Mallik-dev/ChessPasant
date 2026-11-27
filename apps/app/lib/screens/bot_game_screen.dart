@@ -6,6 +6,7 @@ import '../chess/game_archive.dart';
 import '../audio/sounds.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/app_icon.dart';
+import '../widgets/confirm_dialog.dart';
 import '../theme/app_theme.dart';
 import '../api/api_client.dart';
 
@@ -106,13 +107,15 @@ class _BotGameScreenState extends State<BotGameScreen> {
   }
 
   Future<void> _triggerBotMove() async {
-    if (_isGameOver || _liveTurn == _playerColor) return;
+    if (!mounted || _isGameOver || _liveTurn == _playerColor) return;
 
     // First try backend botMove if online
     Map<String, dynamic>? botRes;
     try {
       botRes = await ApiClient().botMove(_liveFen, _botLevel);
     } catch (_) {}
+
+    if (!mounted || _isGameOver || _liveTurn == _playerColor) return;
 
     String? from;
     String? to;
@@ -338,7 +341,22 @@ class _BotGameScreenState extends State<BotGameScreen> {
     final displayLastMove = currentEntry != null ? currentEntry['lastMove'] as LastMoveInfo? : _liveLastMove;
     final displayTurn = currentEntry != null ? currentEntry['turn'] as PieceColor : _liveTurn;
 
-    return Scaffold(
+    return PopScope(
+      canPop: _isGameOver || _boardHistory.length <= 1,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final leave = await showStudioConfirmDialog(
+          context,
+          title: 'Leave Bot Match?',
+          message: 'Your current game against Stockfish Level $_botLevel is still in progress.',
+          confirmLabel: 'Leave Match',
+          cancelLabel: 'Stay',
+        );
+        if (leave && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceCard,
@@ -362,14 +380,37 @@ class _BotGameScreenState extends State<BotGameScreen> {
           IconButton(
             icon: const AppIcon(name: 'rotate-ccw', size: 16, color: AppColors.textMuted),
             tooltip: 'Restart Match',
-            onPressed: _resetGame,
+            onPressed: () async {
+              if (!_isGameOver && _boardHistory.length > 1) {
+                final ok = await showStudioConfirmDialog(
+                  context,
+                  title: 'Restart Match?',
+                  message: 'This will reset the current game against Stockfish.',
+                  confirmLabel: 'Restart',
+                  cancelLabel: 'Cancel',
+                );
+                if (!ok || !mounted) return;
+              }
+              _resetGame();
+            },
           ),
           IconButton(
             icon: const AppIcon(name: 'flag', size: 16, color: AppColors.red),
             tooltip: 'Resign',
-            onPressed: () {
-              _finishGame('You resigned the match.', winner: 'black');
-            },
+            onPressed: _isGameOver
+                ? null
+                : () async {
+                    final ok = await showStudioConfirmDialog(
+                      context,
+                      title: 'Resign Match?',
+                      message: 'Are you sure you want to resign against Stockfish Level $_botLevel?',
+                      confirmLabel: 'Resign',
+                      cancelLabel: 'Cancel',
+                    );
+                    if (ok && mounted) {
+                      _finishGame('You resigned the match.', winner: 'black');
+                    }
+                  },
           ),
         ],
       ),
@@ -599,6 +640,7 @@ class _BotGameScreenState extends State<BotGameScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

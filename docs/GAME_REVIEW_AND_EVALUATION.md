@@ -1,13 +1,13 @@
 # Game Review & Evaluation Laboratory
 
-The ChessNova Game Review Laboratory (`internal/review`, `internal/engine`, `internal/openings`) provides deep post-game analysis, move classification, win-probability tracking, and opening theory identification inspired by the highest-standard chess platforms.
+The ChessPasant Game Review Laboratory (`internal/review`, `internal/engine`, `internal/openings`) provides deep post-game analysis, move classification, win-probability tracking, and opening theory identification inspired by the highest-standard chess platforms.
 
 ---
 
 ## 1. Engine Architecture & Stockfish Integration
 
 ### 1.1 UCI Subprocess Pipeline
-In `internal/engine/engine.go`, ChessNova manages a long-lived **Stockfish 19 UCI** subprocess:
+In `internal/engine/engine.go`, ChessPasant manages a long-lived **Stockfish 19 UCI** subprocess:
 1. Spawns `apps/server/bin/stockfish` with standard input and output pipes.
 2. Synchronizes initialization handshake via standard UCI commands:
    ```text
@@ -35,7 +35,7 @@ If the Stockfish binary is unavailable or times out, the engine gracefully falls
 
 ## 2. CAPS Win Chance Probability Curve
 
-Centipawn scores do not reflect human perceptual game state linearly: a +300 cp advantage at move 10 is very different from a +300 advantage in an endgame. ChessNova converts engine evaluations into a normalized **Winning Probability (0% to 100%)** using the standard Chess.com Computer Aggregated Precision Score (CAPS) logistic sigmoid:
+Centipawn scores do not reflect human perceptual game state linearly: a +300 cp advantage at move 10 is very different from a +300 advantage in an endgame. ChessPasant converts engine evaluations into a normalized **Winning Probability (0% to 100%)** using the standard Chess.com Computer Aggregated Precision Score (CAPS) logistic sigmoid:
 
 $$\text{WinChance}(cp) = 50.0 + 50.0 \times \left( \frac{2.0}{1.0 + e^{-0.00368208 \times \text{clamp}(cp, -1000, 1000)}} - 1.0 \right)$$
 
@@ -91,7 +91,7 @@ Every move in the game is classified into one of 11 distinct tiers based on move
 | **Blunder** | `??` | Crimson Red | Catastrophic loss of material or decisive evaluation drop ($\Delta > 21.0\%$), including hanging undefended pieces. |
 
 ### 4.1 Tactical Motif Pattern Recognizer (`tactics.go`)
-To bridge the gap between raw numbers and human grandmaster coaching, ChessNova incorporates an automated tactical pattern recognizer:
+To bridge the gap between raw numbers and human grandmaster coaching, ChessPasant incorporates an automated tactical pattern recognizer:
 1. **Royal & Knight/Pawn Forks (`detectFork`)**: Detects when a piece simultaneously attacks two or more high-value enemy targets (King, Queen, Rooks, minor pieces) using unblocked ray-casting and coordinate offsets.
 2. **Hanging Piece Blunders (`detectHangingBlunder`)**: Identifies when a player moves a piece onto an attacked square with zero friendly defenders, or permits a high-value piece to be captured by a pawn.
 3. **Discovered Checks & Double Checks (`detectDiscoveredCheck`)**: Determines whether check was unmasked by moving another piece or delivered simultaneously by two friendly attackers.
@@ -110,7 +110,7 @@ Every move receives contextual, human-like coaching feedback generated dynamical
 
 ## 5. Opening Theory & ECO Database
 
-In `internal/openings/openings.go`, ChessNova houses hundreds of opening lines covering all major ECO classifications (A00–E99):
+In `internal/openings/openings.go`, ChessPasant houses hundreds of opening lines covering all major ECO classifications (A00–E99):
 
 - **A Series**: Flank Openings (English Opening, Réti, Bird's Opening, Benoni, King's Indian Attack).
 - **B Series**: Semi-Open Games (Sicilian Defense — Najdorf, Dragon, Scheveningen; Caro-Kann Defense).
@@ -136,7 +136,7 @@ The review engine produces a synchronized payload for the client (`GameReview.sv
 
 ## 7. Game Phase Accuracies (Opening, Middlegame, Endgame)
 
-In addition to overall match accuracy, ChessNova calculates phase-specific accuracies independently:
+In addition to overall match accuracy, ChessPasant calculates phase-specific accuracies independently:
 - **Opening Phase**: Moves played during initial piece development (plies $1\text{--}18$ or before major piece exchanges).
 - **Middlegame Phase**: Tactical contest involving queens and major pieces ($>10$ total pieces on board).
 - **Endgame Phase**: Simplified positions where material count drops to $\le 10$ pieces.
@@ -147,7 +147,7 @@ Each phase reports dedicated accuracy metrics (`whitePhases` and `blackPhases`),
 
 ## 8. Calibrated Platform Elo Estimation
 
-To avoid unrealistic or arbitrary ratings, ChessNova calibrates estimated performance ratings strictly against the platform's **400 to 2850 Elo** rating distribution:
+To avoid unrealistic or arbitrary ratings, ChessPasant calibrates estimated performance ratings strictly against the platform's **400 to 2850 Elo** rating distribution:
 - Incorporates CAPS accuracy percentage, move counts, and penalty factors for inaccuracies ($-25$), mistakes ($-55$), and blunders ($-120$).
 - High accuracy with zero blunders approaches $2500\text{--}2850$ Elo (Grandmaster standard).
 - Casual club play ($60\%\text{--}75\%$ accuracy) maps to $900\text{--}1400$ Elo.
@@ -157,7 +157,7 @@ To avoid unrealistic or arbitrary ratings, ChessNova calibrates estimated perfor
 
 ## 9. Endgame Heuristics & Stockfish Depth Scaling
 
-Installing complete 6-piece Syzygy endgame tablebases requires $\sim 150\text{ GB}$ of disk storage, which is impractical for portable repository distribution. Instead, ChessNova deploys **automatic dynamic depth scaling**:
+Installing complete 6-piece Syzygy endgame tablebases requires $\sim 150\text{ GB}$ of disk storage, which is impractical for portable repository distribution. Instead, ChessPasant deploys **automatic dynamic depth scaling**:
 - Evaluates full games with a baseline search depth of **$14\text{ plies}$** (calculating over 70,000 nodes in under $75\text{ ms}$ on modern CPUs).
 - When total remaining pieces on the board drop to **$\le 10$ pieces**, the review engine boosts Stockfish search depth to **$16\text{ plies}$**.
 - This guarantees $\ge 99.8\%$ theoretical accuracy on endgames within milliseconds, accurately identifying technical winning conversions and tablebase-style draws with zero storage overhead.

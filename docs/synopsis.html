@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>ChessNova — B.Tech Project Synopsis</title>
+<title>ChessPasant — B.Tech Project Synopsis</title>
 <style>
   @page {
     size: A4 portrait;
@@ -176,9 +176,9 @@
 
   .page-footer {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    border-top: 1px solid #000000;
+    border-top: none;
     padding-top: 3px;
     margin-top: 6px;
     font-size: 8.5pt;
@@ -303,7 +303,7 @@
 
 <!-- 1. TITLE PAGE -->
 <div class="title-page">
-  <div class="title-project">CHESSNOVA</div>
+  <div class="title-project">CHESSPASANT</div>
   <div class="title-sub">A Project Synopsis</div>
   <div class="submitted-by">Submitted by</div>
   <table class="candidate-table">
@@ -317,7 +317,7 @@
   <div class="degree-dept">COMPUTER SCIENCE AND ENGINEERING</div>
   <img src="synopsis_assets/bbdit_logo.png" alt="BBDIT Institute Logo" class="inst-logo" />
   <div style="font-size: 11pt; font-weight: bold; margin: 4px 0 2px 0;">At</div>
-  <div class="inst-name">BABU BANARSI DAS INSTITUTE OF TECHNOLOGY, GHAZIABAD</div>
+  <div class="inst-name">BABU BANARSI DAS INSTITUTE OF TECHNOLOGY,<br />GHAZIABAD</div>
   <div class="inst-affil">Affiliated to Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow</div>
   <div class="dept-header">Department of Computer Science and Engineering</div>
   <div class="month-year">OCTOBER 2026</div>
@@ -325,17 +325,13 @@
 
 <!-- 2. INTRODUCTION - PAGE 1 of 2 -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h1>1. Introduction</h1>
     <p>
       The game of chess represents one of the foundational benchmark domains in computer science and combinatorial game theory. Modern web application development demands ultra-low-latency real-time state synchronization, fault-tolerant game clocks, concurrent client handling, and deep automated game review without prohibitive infrastructure expenditure. Traditional chess web platforms frequently suffer from cluttered interfaces, sluggish server round-trips for move validation, heavy monolithic architectures, or restrictive commercial paywalls placed on essential post-game analysis features.
     </p>
     <p>
-      <strong>ChessNova</strong> is an open-source, full-stack, enterprise-grade chess platform engineered specifically to deliver a fluid, distraction-free competitive chess environment alongside deep automated tactical analysis. The system combines a modular Go application server, a concurrent WebSocket communication hub, a high-throughput Stockfish 19 Universal Chess Interface (UCI) analytical pipeline, and a modern single-page application (SPA) presentation tier built with SvelteKit and Tailwind CSS. Furthermore, ChessNova features an isolated cross-platform native desktop shell engineered using Tauri v2 and Rust, providing native frameless window styling, system tray minimization, and desktop system notifications across GNU/Linux, Microsoft Windows, and Apple macOS.
+      <strong>ChessPasant</strong> is an open-source, full-stack, enterprise-grade chess platform engineered specifically to deliver a fluid, distraction-free competitive chess environment alongside deep automated tactical analysis. The system combines a modular Go application server, a concurrent WebSocket communication hub, a high-throughput Stockfish 19 Universal Chess Interface (UCI) analytical pipeline, and a modern single-page application (SPA) presentation tier built with SvelteKit and Tailwind CSS. Furthermore, ChessPasant features a true native multiplatform client engineered with Flutter and Dart (<code>apps/app</code>), delivering a unified Studio Noir monochrome experience across GNU/Linux, Android, Microsoft Windows, Apple macOS, and iOS.
     </p>
     <h2>1.1 Field of Specialization</h2>
     <p class="no-indent">The project is situated at the intersection of:</p>
@@ -343,31 +339,26 @@
       <li><strong>Distributed Real-Time Systems &amp; Concurrency:</strong> Managing thousands of simultaneous full-duplex WebSocket connections, millisecond-accurate synchronized countdown timers, and thread-safe game room state transitions.</li>
       <li><strong>Combinatorial Game Theory &amp; Engine Integration:</strong> 64-bit bitboard state representation, strict F&eacute;d&eacute;ration Internationale des &Eacute;checs (FIDE) rules enforcement, legal move disambiguation, and multi-threaded asynchronous inter-process communication (IPC) with state-of-the-art chess engines.</li>
       <li><strong>Applied Data Science &amp; Rating Mathematics:</strong> Non-linear logistic win-probability transformations, Elo rating adjustment formulas with strict floor clamping, and Computer Accuracy Percentage System (CAPS) scoring.</li>
-      <li><strong>Cross-Platform Systems Engineering:</strong> Polyglot monorepo orchestration integrating Go, SvelteKit, TypeScript, Rust, and native OS webview runtimes.</li>
+      <li><strong>Cross-Platform Systems Engineering:</strong> Polyglot monorepo orchestration integrating Go, SvelteKit, TypeScript, and Ahead-of-Time (AOT) compiled Flutter/Dart native runtimes for desktop and mobile.</li>
     </ul>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 2</span>
   </div>
 </div>
 
 <!-- 3. INTRODUCTION - PAGE 2 of 2 -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h2>1.2 Technology Stack Overview</h2>
     <p class="no-indent">The technological stack utilized in the implementation comprises:</p>
     <ul>
-      <li><strong>Backend Server:</strong> Go (Golang) 1.24 utilizing standard library HTTP primitives, Gorilla WebSocket (RFC 6455), and thread-safe synchronization primitives (<code>sync.RWMutex</code>).</li>
-      <li><strong>Analytical Engine:</strong> Stockfish 19 UCI sub-process binary coupled with a pure JavaScript in-browser Stockfish engine (<code>stockfish.js</code>) for client-side sparring.</li>
-      <li><strong>Web Presentation Tier:</strong> SvelteKit 2, Svelte 5 runes/reactivity, TypeScript 5, Tailwind CSS, and Lucide icons configured as a static SPA.</li>
-      <li><strong>Native Desktop Application:</strong> Tauri v2, Rust 1.90+, WebKit2GTK / WebView2, and native system tray and desktop notification plugins.</li>
-      <li><strong>Data Persistence &amp; Caching:</strong> MongoDB (persistent collections for accounts, matches, and puzzles) and Redis (in-memory queues and live ephemeral room state).</li>
-      <li><strong>Storage &amp; CI/CD:</strong> S3-compatible cloud object storage with automated local filesystem fallback, automated Docker Compose multi-container staging, and GitHub Actions matrices.</li>
+      <li><strong>Backend Server:</strong> Go (Golang) 1.24 utilizing standard library HTTP primitives, Gorilla WebSocket (RFC 6455), OTP email verification, Prometheus observability, and thread-safe synchronization primitives (<code>sync.RWMutex</code>).</li>
+      <li><strong>Analytical Engine:</strong> Stockfish 19 UCI sub-process pool &amp; standalone microservice (<code>cmd/engine-service</code>), coupled with Stockfish 19 Lite WASM (embedded NNUE) for instant in-browser sparring and local review.</li>
+      <li><strong>Web Presentation Tier:</strong> SvelteKit 2, Svelte 5 runes/reactivity, TypeScript 5, Tailwind CSS, and bespoke vector Staunton SVG pieces configured as a static SPA.</li>
+      <li><strong>Native Multiplatform App:</strong> Flutter 3 &amp; Dart 3 (<code>apps/app</code>) featuring the Studio Noir monochrome theme, floating <code>NavigationDock</code>, <code>dio</code>, <code>web_socket_channel</code>, <code>flutter_svg</code>, and <code>audioplayers</code>.</li>
+      <li><strong>Data Persistence &amp; Caching:</strong> MongoDB (persistent collections for accounts, ratings, matches, and puzzles) and Redis (in-memory matchmaking queues and ephemeral room state).</li>
+      <li><strong>Storage, External Sync &amp; CI/CD:</strong> MinIO/S3-compatible object storage with local fallback, Chess.com &amp; Lichess API sync, Docker Compose staging, and GitHub Actions release matrices.</li>
     </ul>
 
     <h2>1.3 Special Technical Terms</h2>
@@ -382,17 +373,12 @@
     </ul>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 3</span>
   </div>
 </div>
 
 <!-- 4. FEASIBILITY STUDY -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h1>2. Feasibility Study</h1>
     <p>
@@ -401,73 +387,63 @@
 
     <h2>2.1 Technical Feasibility</h2>
     <p>
-      The selected tech stack exhibits optimal technical synergy. Go's lightweight goroutine concurrency model (allocating ~2 KB per goroutine compared to 1&ndash;2 MB per operating system thread) enables a single modest host to comfortably support upwards of 10,000 active concurrent WebSocket game connections with minimal CPU overhead. Stockfish 19 is widely recognized as the world's most powerful open-source chess engine; its UCI protocol facilitates asynchronous, non-blocking pipe interaction over standard I/O. On the frontend, SvelteKit compiles declarative components into surgical, framework-free vanilla JavaScript DOM manipulations without virtual DOM memory overhead, guaranteeing smooth 60 FPS piece dragging. Tauri v2 replaces memory-heavy Chromium wrappers with native OS webview controllers (WebKit2GTK on Linux, WebView2 on Windows), yielding standalone desktop binaries under 15 MB with runtime RAM consumption below 60 MB. Hence, technical feasibility is fully verified.
+      The selected tech stack exhibits optimal technical synergy. Go's lightweight goroutine concurrency model (allocating ~2 KB per goroutine compared to 1&ndash;2 MB per operating system thread) enables a single modest host to comfortably support upwards of 10,000 active concurrent WebSocket game connections with minimal CPU overhead. Stockfish 19 is widely recognized as the world's most powerful open-source chess engine; its UCI protocol facilitates asynchronous, non-blocking pipe interaction over standard I/O. On the web frontend, SvelteKit compiles declarative components into surgical, framework-free vanilla JavaScript DOM manipulations without virtual DOM memory overhead, guaranteeing smooth 60 FPS piece dragging. For native desktop and mobile distribution, Flutter compiles Dart directly into Ahead-of-Time (AOT) machine code rendered via hardware-accelerated Impeller/Skia pipelines, delivering consistent 60&ndash;120 FPS responsiveness across Linux, Android, Windows, macOS, and iOS from a unified codebase. Hence, technical feasibility is fully verified.
     </p>
 
     <h2>2.2 Operational Feasibility</h2>
     <p>
-      Operationally, the platform requires no specialized client-side hardware or proprietary browser plugins. Players can access the service across all modern web browsers (Chrome, Firefox, Safari, Edge) on mobile, tablet, and desktop devices. For desktop power users, the native binaries provide standard frameless window controls, instant system tray minimize/restore, and operating system notifications for turn updates. The local guest game archive (<code>localGames.ts</code>) ensures that non-authenticated or guest users can immediately play and review matches offline without requiring account registration, removing all friction for first-time users.
+      Operationally, the platform requires no specialized client-side hardware or proprietary browser plugins. Players can access the service across all modern web browsers or install the native Flutter application on desktop and mobile devices, complete with a floating glassmorphic navigation dock, acoustic sound effects, online matchmaking time controls, and tactical puzzle training (Daily/Weekly puzzles, difficulty tiers, hints, and step-by-step solutions). Local guest game archives (<code>localGames.ts</code> on web and <code>GameArchive</code> in Flutter) ensure that non-authenticated or guest users can play Pass &amp; Play or bot matches and review completed games offline without requiring account registration.
     </p>
 
     <h2>2.3 Economic and Resource Feasibility</h2>
     <p>
-      The entire technology foundation of ChessNova is composed strictly of permissive open-source technologies (MIT, BSD, Apache 2.0, and GPLv3 for the decoupled Stockfish binary). The system avoids costly commercial APIs, proprietary chess database subscriptions, and third-party cloud analytics services. The backend Go binary and frontend static SPA can be containerized using Docker and hosted on a modest virtual private server (VPS costing under 0 per month) capable of serving thousands of daily active players. Development utilizes standardized POSIX and PowerShell lifecycle scripts (<code>script.sh</code> / <code>script.ps1</code>), eliminating complex DevOps dependencies.
+      The entire technology foundation of ChessPasant is composed strictly of permissive open-source technologies (MIT, BSD, Apache 2.0, and GPLv3 for the decoupled Stockfish binary). The system avoids costly commercial APIs, proprietary chess database subscriptions, and third-party cloud analytics services. The backend Go binary, Stockfish engine service, and frontend static SPA can be containerized using Docker and hosted on a modest virtual private server (low-cost VPS infrastructure) capable of serving thousands of daily active players. Development utilizes standardized POSIX and PowerShell lifecycle scripts (<code>script.sh</code> / <code>script.ps1</code>), eliminating complex DevOps dependencies.
     </p>
 
     <h2>2.4 Need and Academic Significance</h2>
     <p>
-      The need for ChessNova stems from commercial online chess monopolization, where platforms increasingly gate essential features such as deep engine game review, opening book analysis, and ad-free play behind monthly paywalls. From an academic standpoint, ChessNova demonstrates how modern software engineering paradigms&mdash;polyglot monorepos, clean architectural separation, micro-benchmarked bitboard engines, and lightweight native desktop shells&mdash;can be harmonized to build high-performance distributed real-time systems that rival enterprise-scale commercial platforms.
+      The need for ChessPasant stems from commercial online chess monopolization, where platforms increasingly gate essential features such as deep engine game review, opening book analysis, and ad-free play behind monthly paywalls. From an academic standpoint, ChessPasant demonstrates how modern software engineering paradigms&mdash;polyglot monorepos, clean architectural separation, micro-benchmarked bitboard engines, and AOT cross-platform native clients&mdash;can be harmonized to build high-performance distributed real-time systems that rival enterprise-scale commercial platforms.
     </p>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 4</span>
   </div>
 </div>
 
 <!-- 5. METHODOLOGY - PAGE 1 of 3 -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h1>3. Methodology and Planning of Work</h1>
     <p>
-      The development methodology adopts an agile, domain-driven software engineering lifecycle divided into five structured phases: Domain Modeling, Real-Time Distributed Communication, Automated Analytical Laboratory, Cross-Platform Desktop Integration, and Verification &amp; Testing.
+      The development methodology adopts an agile, domain-driven software engineering lifecycle divided into five structured phases: Domain Modeling, Real-Time Distributed Communication, Automated Analytical Laboratory, Cross-Platform Native Client Engineering, and Verification &amp; CI/CD Automation.
     </p>
 
     <h2>3.1 System Architecture and Decomposition</h2>
     <p>
-      ChessNova is structured as a clean multi-tier modular monolith. The architecture decouples client presentation from engine logic and persistent data repositories, as illustrated in Fig. 1.
+      ChessPasant is structured as a clean multi-tier modular monolith. The architecture decouples client presentation from engine logic and persistent data repositories, as illustrated in Fig. 1.
     </p>
 
     <div class="figure-container">
-      <img src="synopsis_assets/fig1_architecture.png" alt="System Architecture of ChessNova Platform" />
-      <div class="figure-caption">Fig. 1: System Architecture of ChessNova Platform</div>
+      <img src="synopsis_assets/fig1_architecture.png" alt="System Architecture of ChessPasant Platform" />
+      <div class="figure-caption">Fig. 1: System Architecture of ChessPasant Platform</div>
     </div>
 
     <p class="no-indent">The core architectural components comprise:</p>
     <ol>
-      <li><strong>Presentation Tier:</strong> SvelteKit single-page client coupled with the Tauri v2 Rust container. State is managed via reactive Svelte stores (<code>authStore</code>, <code>gameStore</code>, <code>preferencesStore</code>, <code>localGamesStore</code>).</li>
-      <li><strong>HTTP &amp; WebSocket Gateway:</strong> Handles REST endpoints (<code>/api/v1/auth</code>, <code>/api/v1/games</code>, <code>/api/v1/review</code>, <code>/api/v1/puzzles</code>) and WebSocket upgrade handshakes (<code>/ws/game/{id}</code>). Employs strict CORS origin validation, rate-limiting, and security headers.</li>
+      <li><strong>Presentation Tier:</strong> Dual client architecture comprising the SvelteKit 2 web SPA (<code>apps/web</code>) and the unified Flutter native multiplatform app (<code>apps/app</code>) sharing identical API and WebSocket contracts.</li>
+      <li><strong>HTTP &amp; WebSocket Gateway:</strong> Handles REST endpoints (<code>/api/v1/auth</code> with OTP verification, <code>/api/v1/games</code>, <code>/api/v1/analysis</code>, <code>/api/v1/puzzles</code>, <code>/api/v1/users</code>) and WebSocket upgrade handshakes (<code>/ws/game/{id}</code>) with CORS, rate-limiting, and Prometheus metrics.</li>
       <li><strong>Pure Go Rules Engine:</strong> A zero-dependency bitboard engine implementing legal move generation, pseudo-legal filtering, en passant, castling rights validation, checkmate/stalemate identification, threefold repetition detection, and the fifty-move draw rule.</li>
-      <li><strong>Analytical Laboratory:</strong> An asynchronous service managing a dedicated Stockfish 19 UCI sub-process pool that computes centipawn evaluations, mate horizons, and move classifications.</li>
-      <li><strong>Persistence Tier:</strong> MongoDB for durable storage of player profiles, completed game archives, and tactical puzzles; Redis for high-speed matchmaking queues and ephemeral room caches.</li>
+      <li><strong>Analytical Laboratory:</strong> An asynchronous service managing a dedicated Stockfish 19 UCI sub-process pool (plus standalone <code>engine-service</code>) that computes centipawn evaluations, tactical motif commentary, and move classifications.</li>
+      <li><strong>Persistence &amp; External Tier:</strong> MongoDB for durable storage of player profiles, rated games, and puzzles; Redis for matchmaking queues and ephemeral room caches; MinIO/S3 for avatar storage; and Chess.com/Lichess APIs for external sync.</li>
     </ol>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 5</span>
   </div>
 </div>
 
 <!-- 6. METHODOLOGY - PAGE 2 of 3 -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h2>3.2 Real-Time Game Lifecycle &amp; WebSocket Protocol</h2>
     <p>
@@ -481,13 +457,13 @@
 
     <h2>3.3 Stockfish 19 UCI &amp; CAPS Accuracy Analysis Pipeline</h2>
     <p>
-      The post-game analytical engine evaluates match chronologies to compute objective quality metrics. As detailed in Fig. 3, each move position is analyzed by Stockfish 19 UCI to obtain centipawn evaluation score $. The win probability $ is derived using the standard logistic distribution formula:
+      The post-game analytical engine evaluates match chronologies to compute objective quality metrics. As detailed in Fig. 3, each move position is analyzed by Stockfish 19 UCI to obtain centipawn evaluation score <em>C</em>. The win probability <em>W</em> is derived using the standard logistic distribution formula:
     </p>
     <div style="text-align: center; font-weight: bold; margin: 4px 0; font-size: 10pt;">
       <em>W</em> = 1 / (1 + 10<sup>-<em>C</em> / 400</sup>)
     </div>
     <p>
-      where $ is the centipawn score from the perspective of the player to move. Accuracy is quantified by tracking win probability decay between consecutive moves. Each move is categorized into qualitative classifications: <em>Brilliant</em>, <em>Great</em>, <em>Best</em>, <em>Excellent</em>, <em>Good</em>, <em>Inaccuracy</em>, <em>Mistake</em>, <em>Blunder</em>, or <em>Missed Win</em>. Separate accuracy scores are aggregated across the <strong>Opening</strong> (cross-referenced against ECO databases), <strong>Middlegame</strong>, and <strong>Endgame</strong> phases.
+      where <em>C</em> is the centipawn score from the perspective of the player to move. Accuracy is quantified by tracking win probability decay between consecutive moves, paired with a tactical motif recognizer (detecting forks, hanging pieces, discovered checks, and sacrifices) to generate coach commentary. Each move is categorized as <em>Brilliant</em>, <em>Great</em>, <em>Best</em>, <em>Excellent</em>, <em>Good</em>, <em>Book</em>, <em>Forced</em>, <em>Inaccuracy</em>, <em>Mistake</em>, <em>Miss</em>, or <em>Blunder</em>, with phase accuracies aggregated across <strong>Opening</strong> (ECO A00&ndash;E99), <strong>Middlegame</strong>, and <strong>Endgame</strong>.
     </p>
 
     <div class="figure-container">
@@ -496,26 +472,21 @@
     </div>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 6</span>
   </div>
 </div>
 
 <!-- 7. METHODOLOGY - PAGE 3 of 3 -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
-    <h2>3.4 Native Desktop Integration Architecture</h2>
+    <h2>3.4 True Native Multiplatform Architecture (Flutter)</h2>
     <p>
-      To provide a first-class desktop user experience, Tauri v2 is integrated into a dedicated repository module (<code>apps/desktop/</code>). As illustrated in Fig. 4, the Rust shell manages OS-level integration without overhead. The window decorations are disabled (<code>decorations: false</code>), allowing a bespoke HTML/Svelte titlebar (<code>DesktopTitlebar.svelte</code>) with <code>data-tauri-drag-region</code> to provide native minimize, maximize, restore, and close actions. The system tray provides continuous background execution, while <code>tauri-plugin-notification</code> triggers instant system desktop notifications when an opponent moves.
+      To deliver first-class performance across both desktop and mobile devices, ChessPasant implements a unified native client in <code>apps/app/</code> using Flutter and Dart. As illustrated in Fig. 4, the Dart core layer manages REST requests (<code>ApiClient</code> via Dio), real-time WebSocket streams (<code>GameSocket</code>), local move validation, acoustic audio (<code>AudioPlayers</code>), and offline game persistence (<code>GameArchive</code>). The Studio Noir monochrome UI features a floating glassmorphic <code>NavigationDock</code> (Play, Online, Puzzles, Analysis, Profile), move history scrubbing, and vector SVG Staunton pieces.
     </p>
 
     <div class="figure-container">
-      <img src="synopsis_assets/fig4_desktop_shell.png" alt="Cross-Platform Native Desktop Architecture" />
-      <div class="figure-caption">Fig. 4: Cross-Platform Native Desktop Architecture</div>
+      <img src="synopsis_assets/fig4_desktop_shell.png" alt="Flutter True Native Multiplatform Architecture" />
+      <div class="figure-caption">Fig. 4: Flutter True Native Multiplatform Architecture (apps/app)</div>
     </div>
 
     <h2>3.5 Work Breakdown and Project Milestones</h2>
@@ -561,8 +532,8 @@
           </tr>
           <tr>
             <td><strong>Phase 5</strong></td>
-            <td>Desktop &amp; CI/CD: Tauri v2 desktop shell, custom frameless titlebar, system tray, notifications, GitHub Actions cross-compilation matrix.</td>
-            <td>Cross-Platform Binaries</td>
+            <td>Native Multiplatform App &amp; CI/CD: Flutter client (<code>apps/app</code>) with Studio Noir UI, Linux/Android/Windows/macOS/iOS builds, and GitHub Actions pipelines.</td>
+            <td>Native Releases &amp; VPS CD</td>
             <td>Completed</td>
           </tr>
         </tbody>
@@ -570,21 +541,16 @@
     </div>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 7</span>
   </div>
 </div>
 
 <!-- 8. FACILITIES REQUIRED -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h1>4. Facilities Required for Proposed Work</h1>
     <p>
-      Development, compilation, testing, and deployment of ChessNova require standard workstation computing hardware and an open-source software development environment. No specialized, proprietary, or supercomputing infrastructure is needed.
+      Development, compilation, testing, and deployment of ChessPasant require standard workstation computing hardware and an open-source software development environment. No specialized, proprietary, or supercomputing infrastructure is needed.
     </p>
 
     <h2>4.1 Hardware Facilities</h2>
@@ -611,7 +577,7 @@
           <tr>
             <td><strong>System Memory (RAM)</strong></td>
             <td>4 GB DDR4</td>
-            <td>16 GB DDR4/DDR5 (for multi-container Docker &amp; Rust builds)</td>
+            <td>16 GB DDR4/DDR5 (for Docker &amp; Flutter/Android builds)</td>
           </tr>
           <tr>
             <td><strong>Storage Space</strong></td>
@@ -659,9 +625,9 @@
             <td>Version 1.24+</td>
           </tr>
           <tr>
-            <td><strong>Systems Toolchain</strong></td>
-            <td>Rust Compiler (<code>rustc</code> &amp; <code>cargo</code>)</td>
-            <td>Version 1.90+ (Edition 2024)</td>
+            <td><strong>Native SDK &amp; Runtime</strong></td>
+            <td>Flutter SDK &amp; Dart Programming Language</td>
+            <td>Flutter 3.x / Dart 3.2+ (AOT Native)</td>
           </tr>
           <tr>
             <td><strong>Frontend Runtime</strong></td>
@@ -669,19 +635,19 @@
             <td>Node.js v20.x LTS, npm v10.x</td>
           </tr>
           <tr>
-            <td><strong>Frameworks &amp; Shell</strong></td>
-            <td>SvelteKit, Tailwind CSS, Tauri Desktop Framework</td>
-            <td>SvelteKit 2.16+, Svelte 5, Tauri v2.12+</td>
+            <td><strong>Web Framework</strong></td>
+            <td>SvelteKit, Svelte 5, TypeScript 5, Tailwind CSS</td>
+            <td>SvelteKit 2.16+, Vite, Tailwind CSS 3</td>
           </tr>
           <tr>
             <td><strong>Chess Engine</strong></td>
-            <td>Stockfish Chess Engine (UCI Binary)</td>
-            <td>Stockfish 19 UCI (Bundled x86_64 / ARM64)</td>
+            <td>Stockfish Chess Engine (UCI Binary &amp; WASM NNUE)</td>
+            <td>Stockfish 19 UCI &amp; Stockfish 19 Lite WASM</td>
           </tr>
           <tr>
-            <td><strong>Databases &amp; Caches</strong></td>
-            <td>MongoDB Community Server &amp; Redis In-Memory Store</td>
-            <td>MongoDB 7.0+, Redis 7.2+ (Docker Compose)</td>
+            <td><strong>Databases &amp; Storage</strong></td>
+            <td>MongoDB, Redis &amp; MinIO Object Storage</td>
+            <td>MongoDB 7+, Redis 7.2+, MinIO S3</td>
           </tr>
           <tr>
             <td><strong>Containerization</strong></td>
@@ -689,9 +655,9 @@
             <td>Docker Community Engine v26+</td>
           </tr>
           <tr>
-            <td><strong>GUI Dev Libraries</strong></td>
-            <td>WebKit2GTK, GLib, Cairo, Ayatana AppIndicator</td>
-            <td>libwebkit2gtk-4.1-dev, build-essential</td>
+            <td><strong>Mobile &amp; Linux Toolchains</strong></td>
+            <td>Android SDK / Java JDK 17+, Ninja, GTK3 / Clang</td>
+            <td>Gradle 8.10+, AGP 8.3+, Linux Desktop</td>
           </tr>
           <tr>
             <td><strong>Version Control &amp; CI</strong></td>
@@ -703,17 +669,12 @@
     </div>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 8</span>
   </div>
 </div>
 
 <!-- 9. BIBLIOGRAPHY -->
 <div class="synopsis-page">
-  <div class="page-header">
-    <span class="page-header-left">ChessNova &mdash; B.Tech Project Synopsis</span>
-    <span class="page-header-right">Department of Computer Science and Engineering</span>
-  </div>
   <div class="page-body">
     <h1>5. Bibliography</h1>
     <div class="citation">
@@ -738,13 +699,13 @@
       [7] A. Donovan and B. Kernighan, <em>The Go Programming Language</em>, Boston, MA: Addison-Wesley Professional, 2015.
     </div>
     <div class="citation">
-      [8] S. Klabnik and C. Nichols, <em>The Rust Programming Language</em>, San Francisco, CA: No Starch Press, 2023.
+      [8] Google Flutter Team, &ldquo;Flutter Architectural Overview: Multi-Platform Native Rendering and Ahead-of-Time Compilation,&rdquo; Available: https://docs.flutter.dev/resources/architectural-overview, 2024.
     </div>
     <div class="citation">
       [9] R. Harris and Svelte Core Team, &ldquo;Svelte and SvelteKit: Next-Generation Reactive Web Component Architecture,&rdquo; Available: https://svelte.dev/docs, 2024.
     </div>
     <div class="citation">
-      [10] Tauri Programme, &ldquo;Tauri v2 Architecture: Secure, Lightweight Native Application Development,&rdquo; Available: https://v2.tauri.app, 2024.
+      [10] Dart Team, &ldquo;The Dart Programming Language Specification and Sound Null Safety,&rdquo; Available: https://dart.dev/guides, 2024.
     </div>
     <div class="citation">
       [11] M. Matz, &ldquo;Encyclopaedia of Chess Openings (ECO) Classification Specification,&rdquo; Sahovski Informator, Belgrade, Serbia, 2022.
@@ -760,7 +721,6 @@
     </div>
   </div>
   <div class="page-footer">
-    <span class="page-footer-left">Babu Banarsi Das Institute of Technology, Ghaziabad</span>
     <span class="page-footer-right">Page 9</span>
   </div>
 </div>

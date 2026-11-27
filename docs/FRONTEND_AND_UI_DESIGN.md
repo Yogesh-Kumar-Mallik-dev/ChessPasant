@@ -23,7 +23,7 @@ All emojis have been eliminated from the platform UI. All icons are rendered via
 
 ## 2. Bespoke Vector Staunton Pieces
 
-Instead of external sprite sheets or low-res raster images, ChessNova renders custom Staunton chess pieces via inline SVG vectors (`apps/web/src/lib/components/chess/ChessPiece.svelte`):
+Instead of external sprite sheets or low-res raster images, ChessPasant renders custom Staunton chess pieces via inline SVG vectors (`apps/web/src/lib/components/chess/ChessPiece.svelte`):
 
 ```text
        ┌──────────┐
@@ -46,7 +46,7 @@ Instead of external sprite sheets or low-res raster images, ChessNova renders cu
 
 ## 3. Viewport Height Clamping & Board Scaling
 
-A common flaw in online chess interfaces is board overflow on 13"–15" laptop screens, forcing players to scroll to see the whole board. ChessNova prevents this with strict responsive viewport clamping:
+A common flaw in online chess interfaces is board overflow on 13"–15" laptop screens, forcing players to scroll to see the whole board. ChessPasant prevents this with strict responsive viewport clamping:
 
 ```css
 /* Responsive Board Container */
@@ -126,3 +126,23 @@ The player profile interface (`apps/web/src/routes/profile/[username]/+page.svel
 - **Tri-Platform Elo Matrix**: Side-by-side comparative rating cards (ChessPasant vs. Chess.com vs. Lichess) comparing Blitz, Rapid, Bullet, and Puzzles with real-time API sync.
 - **Imported External Games Tab**: Displays recent matches fetched from linked Chess.com and Lichess accounts with a 1-click **"Review in ChessPasant"** button that imports the PGN directly into the Stockfish Game Review laboratory.
 - **Interactive Modals**: Seamless dialogs for editing bio/country and connecting external accounts with live verification feedback.
+
+---
+
+## 9. True Native Multiplatform App (`apps/app` — Flutter)
+
+In addition to the SvelteKit web application, ChessPasant ships a unified native client in `apps/app/` built with **Flutter 3** and **Dart 3**, targeting **Linux**, **Android**, **Windows**, **macOS**, and **iOS** with full feature parity:
+
+### 9.1 Studio Noir Monochrome Theme (`lib/theme/app_theme.dart`)
+- **Canvas & Surfaces**: `#0F0F12` background, `#18181D` card surfaces, `#1F1F25` panels, `#26262E` hover states, and `#292931`/`#33333D` borders.
+- **Board Squares**: Monochrome `#F4F4F6` light squares and `#30323D` dark squares with `#FBBF24` translucent selection/last-move/hint highlights.
+- **Zero-Emoji Monochrome Iconography**: Vector SVG icons (`AppIcon`) and Staunton SVG pieces (`assets/pieces/`) rendered via `flutter_svg`.
+
+### 9.2 Signature Floating Navigation Dock (`lib/widgets/navigation_dock.dart`)
+- A glassmorphic bottom dock (`BackdropFilter` blur, rounded `28px` pill) housing 5 primary tabs: **Play**, **Online**, **Puzzles**, **Analysis**, and **Profile** (with Leaderboard accessible from Profile).
+
+### 9.3 Native Screens & Capabilities
+- **Online Matchmaking (`HomeScreen` + `GameScreen`)**: Full Bullet, Blitz, and Rapid time-control presets, real-time `GameSocket` updates, in-game move history scrubbing that automatically returns to live mode when a move is played, and post-game analysis handoff.
+- **Natural Pass & Play (`PassAndPlayScreen`) & Bot Sparring (`BotGameScreen`)**: Clean over-the-board play with one-click post-game analysis on completion.
+- **Tactical Puzzles**: Category filters, difficulty selection, Daily and Weekly puzzles, orientation-locked board on wrong-move reverts, hints, and step-by-step solution playback.
+- **Analysis Studio & Offline Archive (`GameArchive`)**: Stockfish-powered evaluation bar (`EvalBar`), move navigation, and loading from local saved games or authenticated account history.

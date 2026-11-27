@@ -4,7 +4,7 @@
 
 # ChessPasant — Next-Generation Online Chess Platform
 
-A production-grade, server-authoritative online chess platform featuring a custom pure-Go chess engine, Stockfish 19 UCI Game Review Laboratory, real-time WebSockets, modern SvelteKit + TypeScript frontend, MongoDB persistence, and Redis matchmaking/caching.
+A production-grade, server-authoritative online chess platform featuring a custom pure-Go chess engine, Stockfish 19 UCI Game Review Laboratory, real-time WebSockets, a SvelteKit + TypeScript web client, a true native multiplatform Flutter app (`apps/app`), MongoDB persistence, and Redis matchmaking/caching.
 
 ---
 
@@ -19,9 +19,9 @@ Comprehensive architectural specifications, mathematical formulations, and opera
 - **[Rating & Matchmaking (`docs/RATING_AND_MATCHMAKING.md`)](./docs/RATING_AND_MATCHMAKING.md)** — Chess.com-adapted Elo formulas (400 default, 100 floor, K-32), time categories, Redis matchmaking queues, and expanding tolerance windows.
 - **[REST API & WebSocket Protocol (`docs/API_AND_WEBSOCKET_PROTOCOL.md`)](./docs/API_AND_WEBSOCKET_PROTOCOL.md)** — Complete specification of HTTP REST endpoints, external platforms integration, and real-time bidirectional WebSocket events.
 - **[Security & Data Practices (`docs/SECURITY_AND_DATA_PRACTICES.md`)](./docs/SECURITY_AND_DATA_PRACTICES.md)** — JWT authentication, bcrypt passwords, ownership authorization, S3-compatible avatar storage, magic-byte sniffing, and security headers.
-- **[Frontend & UI/UX Design System (`docs/FRONTEND_AND_UI_DESIGN.md`)](./docs/FRONTEND_AND_UI_DESIGN.md)** — SvelteKit client architecture, dynamic multi-theme engine (Dark Slate, Chess Classic, OLED Black, Emerald Studio), bespoke vector Staunton SVG pieces, viewport clamping, and local guest archives.
+- **[Frontend & UI/UX Design System (`docs/FRONTEND_AND_UI_DESIGN.md`)](./docs/FRONTEND_AND_UI_DESIGN.md)** — SvelteKit web client and Flutter native app (`apps/app`) architecture, Studio Noir monochrome & multi-theme systems, bespoke vector Staunton SVG pieces, viewport clamping, and local guest archives.
 - **[Bot Persona & Personality Blueprint (`docs/BOT_PERSONA_BLUEPRINT.md`)](./docs/BOT_PERSONA_BLUEPRINT.md)** — Architecture for human-like bots, phase blunder curves, sacrifice biases, tactical vs positional heuristics, and trash-talk engine.
-- **[Operations & Orchestration (`docs/OPERATIONS_AND_SCRIPTS.md`)](./docs/OPERATIONS_AND_SCRIPTS.md)** — Developer lifecycle runbook via `./script.sh` (`dev`, `build`, `check`, `test`, `deps`, `envi`, `uenvi`, `flush`, `desktop`, `desktop-build`, `desktop-arch`), Docker Compose, and environment variables.
+- **[Operations & Orchestration (`docs/OPERATIONS_AND_SCRIPTS.md`)](./docs/OPERATIONS_AND_SCRIPTS.md)** — Developer lifecycle runbook via `./script.sh` (`dev`, `build`, `check`, `test`, `deps`, `envi`, `uenvi`, `flush`, `app`, `engine`, `desktop`, `desktop-build`, `desktop-arch`), Docker Compose, CI/CD workflows, and environment variables.
 
 ---
 
@@ -32,8 +32,8 @@ Comprehensive architectural specifications, mathematical formulations, and opera
                             │
                   ┌─────────┴─────────┐
                   │                   │
-              SvelteKit            WebSocket
-             (TypeScript)              │
+         SvelteKit Web          Flutter Native App
+          & WebSockets             (apps/app)
                   │                   │
                   └─────────┬─────────┘
                             │
@@ -102,44 +102,53 @@ Comprehensive architectural specifications, mathematical formulations, and opera
 ## Repository Structure
 
 ```text
-chess-platform/
+ChessPasant/
 ├── apps/
+│   ├── app/                     # True Native Multiplatform App (Flutter / Dart — Linux, Android, Windows, macOS, iOS)
+│   │   ├── lib/
+│   │   │   ├── api/             # Typed Dio REST API client
+│   │   │   ├── audio/           # AudioPlayers acoustic chess sound effects
+│   │   │   ├── chess/           # Local chess rules wrapper, models, & offline GameArchive
+│   │   │   ├── screens/         # HomeScreen (Play/Online/Puzzles/Analysis/Profile), GameScreen, BotGameScreen, PassAndPlayScreen
+│   │   │   ├── theme/           # Studio Noir monochrome ThemeData & AppColors
+│   │   │   ├── websocket/       # Real-time WebSocket client
+│   │   │   └── widgets/         # ChessBoard, EvalBar, NavigationDock, AppIcon
+│   │   └── pubspec.yaml
+│   │
 │   ├── web/                     # SvelteKit + TypeScript + Tailwind CSS (SPA mode)
 │   │   ├── src/
-│   │   │   ├── routes/          # Pages (+page, /play, /play/online, /game/[id], /leaderboard, /puzzles, /analysis, /profile)
+│   │   │   ├── routes/          # Pages (+page, /play, /play/online, /game/[gameId], /leaderboard, /puzzles, /analysis, /profile/[username], /download, /login, /register)
 │   │   │   ├── lib/
-│   │   │   │   ├── components/  # ChessBoard, DesktopTitlebar, GameReview, ReviewBadge, EvalBar, GameClock, MoveList, Icon
+│   │   │   │   ├── components/  # ChessBoard, GameReview, ReviewBadge, EvalBar, GameClock, MoveList, Icon
 │   │   │   │   ├── api/         # Typed REST client
-│   │   │   │   ├── websocket/   # WebSocket client with desktop notifications & auto-reconnect
+│   │   │   │   ├── websocket/   # WebSocket client with notifications & auto-reconnect
 │   │   │   │   ├── stores/      # Reactive Auth, Game, Preferences, and localGames stores
 │   │   │   │   ├── chess/       # Client board helpers & vector Staunton pieces
-│   │   │   │   ├── utils/       # Desktop bridge & platform detection
+│   │   │   │   ├── utils/       # Platform detection & desktop bridge
 │   │   │   │   └── audio/       # Web Audio synthesizer & sound player
 │   │   │   └── app.html
 │   │   └── package.json
 │   │
-│   ├── desktop/                 # Dedicated Native Desktop Application (Tauri v2)
-│   │   ├── src-tauri/           # Rust shell, system tray, frameless window, notifications
-│   │   │   ├── Cargo.toml
-│   │   │   ├── tauri.conf.json
-│   │   │   └── src/ (main.rs, lib.rs)
-│   │   └── package.json
-│   │
 │   └── server/                  # Modular Go Monolith
-│       ├── cmd/server/main.go   # Server entrypoint with graceful shutdown
+│       ├── cmd/
+│       │   ├── server/main.go   # Server entrypoint with graceful shutdown
+│       │   └── engine-service/  # Standalone Stockfish 19 microservice entrypoint (:8081)
 │       ├── internal/
+│       │   ├── auth/            # JWT authentication, bcrypt hashing, & OTP registration
 │       │   ├── chess/           # Pure Go Chess Rules Engine & test suite
 │       │   ├── engine/          # Stockfish 19 UCI integration & minimax fallback
-│       │   ├── review/          # Game Review laboratory, CAPS accuracy & classifications
-│       │   ├── openings/        # ECO opening book database & identification
+│       │   ├── external/        # Chess.com & Lichess API sync & game import
 │       │   ├── game/            # Game lifecycle, clocks, MongoDB persistence
+│       │   ├── http/            # REST API router & middleware
 │       │   ├── matchmaking/     # Redis queues & expanding tolerance matcher
-│       │   ├── rating/          # Elo rating engine (400 baseline, 100 floor)
-│       │   ├── user/            # User model & MongoDB repository
-│       │   ├── auth/            # JWT authentication & bcrypt password hashing
-│       │   ├── websocket/       # Real-time WebSocket hub & rooms
+│       │   ├── observability/   # Prometheus metrics & structured HTTP logs
+│       │   ├── openings/        # ECO opening book database & identification
 │       │   ├── puzzle/          # Tactical puzzles & MongoDB repository
-│       │   └── http/            # REST API router & middleware
+│       │   ├── rating/          # Elo rating engine (400 baseline, 100 floor)
+│       │   ├── review/          # Game Review laboratory, CAPS accuracy & classifications
+│       │   ├── storage/         # S3/MinIO object storage with local fallback
+│       │   ├── user/            # User model & MongoDB repository
+│       │   └── websocket/       # Real-time WebSocket hub & rooms
 │       ├── bin/
 │       │   └── stockfish        # Bundled Stockfish 19 UCI binary
 │       ├── go.mod
@@ -152,13 +161,16 @@ chess-platform/
 │   ├── GAME_REVIEW_AND_EVALUATION.md # Stockfish laboratory, CAPS scoring, classifications
 │   ├── RATING_AND_MATCHMAKING.md # Chess.com Elo system, time controls, Redis queues
 │   ├── API_AND_WEBSOCKET_PROTOCOL.md # REST endpoints & WebSocket protocol reference
-│   ├── FRONTEND_AND_UI_DESIGN.md # Midnight slate design system, viewport clamping, SVG pieces
-│   └── OPERATIONS_AND_SCRIPTS.md # Lifecycle scripts, Docker compose, runbook
+│   ├── SECURITY_AND_DATA_PRACTICES.md # Auth, authorization, S3 storage, security headers
+│   ├── FRONTEND_AND_UI_DESIGN.md # Web & Flutter UI/UX design systems
+│   ├── BOT_PERSONA_BLUEPRINT.md # Bot personality curves & heuristics
+│   └── OPERATIONS_AND_SCRIPTS.md # Lifecycle scripts, Docker compose, CI/CD, runbook
 │
 ├── packages/
 │   └── shared/                  # Common TypeScript interfaces
 │
 ├── scripts/                     # Cross-platform lifecycle sub-scripts
+│   ├── app.sh                   # Flutter native app runner, analyzer, & builder
 │   ├── build.sh / build.ps1     # Compile binaries & web bundle
 │   ├── check.sh / check.ps1     # Static analysis & typechecking
 │   ├── deps.sh / deps.ps1       # Dependency installer
@@ -169,7 +181,7 @@ chess-platform/
 │   └── uenvi.sh / uenvi.ps1     # Docker infrastructure teardown
 │
 ├── script.sh / script.ps1       # Single unified entrypoint per engineering standards
-├── docker-compose.yml           # Local MongoDB & Redis infrastructure
+├── docker-compose.yml           # Local MongoDB, Redis & MinIO infrastructure
 ├── README.md
 └── .env.example
 ```
@@ -193,22 +205,22 @@ All lifecycle tasks are orchestrated through the root entrypoint:
 | `envi` | Scaffold `.env` and start Docker infrastructure containers (`chess-mongo`, `chess-redis`) |
 | `uenvi` | Stop and tear down Docker containers |
 | `flush` | Flush Redis cache and reset MongoDB database |
-| `desktop` | Launch ChessPasant Tauri v2 desktop application in development mode |
-| `desktop-build` | Compile native desktop application release bundle (.AppImage, .deb, etc.) |
-| `desktop-arch` | Package ChessPasant for Arch Linux (.pkg.tar.zst & .tar.gz) |
+| `app` | Run, build, analyze, or test the Flutter native multiplatform app (`run`, `build`, `apk`, `check`, `test`) |
+| `engine` | Launch standalone Stockfish 19 engine microservice on port `:8081` |
+| `desktop` | Legacy Tauri desktop launcher in development mode |
+| `desktop-build` | Legacy Tauri desktop release bundle builder |
+| `desktop-arch` | Package ChessPasant for Arch Linux (`.pkg.tar.zst` & `.tar.gz`) |
 
 ---
 
-## Native Desktop Application (Tauri v2)
+## Native Multiplatform Application (Flutter)
 
-ChessPasant includes a dedicated desktop shell in [`apps/desktop/`](file:///home/yogesh/ChessNova/apps/desktop) (accessible also via the repo root shortcut `desktop/`):
+ChessPasant ships a unified native application in [`apps/app/`](./apps/app/README.md) built with Flutter, delivering desktop and mobile parity with the Studio Noir monochrome design system:
 
-- **Custom Frameless Titlebar:** Seamless window header matching the theme palette with drag region (`data-tauri-drag-region`), minimize, maximize/restore, and close buttons.
-- **Native System Tray:** Persistent system tray icon with "Show ChessPasant" and "Quit ChessPasant" context menus.
-- **Desktop Notifications:** Real-time native system notifications for match start, opponent moves, draw offers, and game completion.
-- **Cross-Platform Compilation & Official Packages:** Automated matrix builds via GitHub Actions ([`.github/workflows/desktop-release.yml`](file:///home/yogesh/ChessNova/.github/workflows/desktop-release.yml)) packaging:
-  - **Arch Linux:** Native Pacman package (`.pkg.tar.zst`), AUR PKGBUILD, and standalone archive (`.tar.gz`).
-  - **Linux (Universal):** Portable zero-install `.AppImage`.
-  - **Debian / Ubuntu:** Native `.deb` package.
-  - **Windows:** Standard `.exe` installer (NSIS) and enterprise `.msi` package.
-  - **macOS:** Universal `.dmg` disk image (optimized natively for Apple Silicon M1–M4 & Intel).
+- **Signature Navigation Dock:** Floating glassmorphic bottom dock (`Play`, `Online`, `Puzzles`, `Analysis`, `Profile`) with SVG icons and haptic feedback.
+- **Full Online & Offline Modes:** Matchmaking across all Bullet/Blitz/Rapid presets, live move history scrubbing with automatic live-mode return, natural Pass & Play with post-game analysis, Bot sparring, Puzzle trainer (categories, difficulty, Daily/Weekly, hints & solutions), and an interactive Analysis Studio with local `GameArchive`.
+- **Cross-Platform Release Pipeline:** Automated matrix builds via GitHub Actions ([`.github/workflows/native-release.yml`](./.github/workflows/native-release.yml)) packaging:
+  - **Linux:** Standalone bundle, Arch Linux (`.pkg.tar.zst` / `.tar.gz`), and Debian (`.deb`).
+  - **Android:** Release `.apk` and Google Play `.aab`.
+  - **Windows:** Inno Setup `.exe` installer and portable `.zip` bundle.
+  - **macOS & iOS:** `.dmg` / `.zip` for macOS and unsigned `.ipa` for iOS.

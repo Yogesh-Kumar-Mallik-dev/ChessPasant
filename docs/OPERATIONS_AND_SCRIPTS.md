@@ -18,9 +18,10 @@ ChessPasant follows the unified script orchestration standard. All platform task
 | **`envi`** | Scaffolds `.env` from `.env.example` if absent and starts Docker containers (`chess-mongo`, `chess-redis`, `chess-minio`). | `scripts/envi.sh` / `scripts/envi.ps1` |
 | **`uenvi`** | Tears down and stops all Docker infrastructure containers (`chess-mongo`, `chess-redis`, `chess-minio`). | `scripts/uenvi.sh` / `scripts/uenvi.ps1` |
 | **`flush`** | Flushes Redis memory cache and drops development (`chess`) and test (`chess_test`) databases in MongoDB. | `scripts/flush_db.sh` / `scripts/flush_db.ps1` |
-| **`desktop`** | Launches the ChessPasant Tauri v2 desktop application in development mode with hot-reloading. | `scripts/desktop.sh` / `scripts/desktop.ps1` |
-| **`desktop-build`** | Compiles the production native desktop application release bundle (.AppImage, .deb, .msi, etc.). | `scripts/desktop.sh` / `scripts/desktop.ps1` |
-| **`desktop-arch`** | Packages ChessPasant for Arch Linux (.pkg.tar.zst & .tar.gz). | `scripts/desktop.sh` |
+| **`app`** | Runs, builds, analyzes, or tests the Flutter native multiplatform app (`run`, `build`, `apk`, `check`, `test`). | `scripts/app.sh` |
+| **`desktop`** | Legacy Tauri desktop launcher in development mode. | `scripts/desktop.sh` / `scripts/desktop.ps1` |
+| **`desktop-build`** | Legacy Tauri desktop release bundle compiler. | `scripts/desktop.sh` / `scripts/desktop.ps1` |
+| **`desktop-arch`** | Packages ChessPasant for Arch Linux (`.pkg.tar.zst` & `.tar.gz`). | `scripts/desktop.sh` |
 | **`engine`** | Launches the standalone Stockfish 19 engine microservice on port `:8081`. | `apps/server/cmd/engine-service/main.go` |
 
 ---
@@ -170,6 +171,20 @@ Build the client into optimized static/node output:
 cd apps/web
 npm run build
 ```
+
+### 5.4 Flutter Native App (`scripts/app.sh`)
+Run, analyze, test, or build the native Flutter client:
+```bash
+./script.sh app run     # Launch on Linux desktop
+./script.sh app check   # Run flutter analyze
+./script.sh app test    # Run flutter test
+./script.sh app build   # Build Linux release bundle
+./script.sh app apk     # Build Android release APK
+```
+
+### 5.5 CI/CD & Native Release Workflows (`.github/workflows/`)
+- **`ci-cd.yml`**: Runs `backend-ci` (`go vet`, `go test`), `web-ci` (`svelte-check`, Vitest, production build), and `deploy-production` (compiles Linux AMD64 server binary, rsyncs web assets, restarts service, and runs health checks on the VPS).
+- **`native-release.yml`**: Multi-platform Flutter release pipeline building and publishing GitHub Release artifacts for **Linux** (bundle, `.pkg.tar.zst`, `.deb`), **Android** (`.apk`, `.aab`), **Windows** (Inno Setup `.exe`, `.zip`), **macOS** (`.dmg`, `.zip`), and **iOS** (unsigned `.ipa`).
 
 ---
 
