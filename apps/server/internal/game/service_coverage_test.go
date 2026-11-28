@@ -120,4 +120,19 @@ func TestGameServiceUncoveredMethods(t *testing.T) {
 	ag4, _ := svc.CreateGame(p1, p2, TimeControl{InitialSeconds: 1, Increment: 0}, false)
 	ag4.Clock.LastMoveAt = time.Now().Add(-5 * time.Second)
 	svc.checkAllTimeouts()
+
+	// GetActiveGame / GetActiveGameForUser / Resign / Abandon edge cases
+	if _, err := svc.GetActiveGame("nonexistent"); err == nil {
+		t.Fatalf("expected error for missing game")
+	}
+	ag5, _ := svc.CreateGame(p1, PlayerInfo{}, TimeControl{InitialSeconds: 60, Increment: 2}, false)
+	if got, err := svc.GetActiveGame(ag5.ID); err != nil || got.ID != ag5.ID {
+		t.Fatalf("expected active game %s, got %v", ag5.ID, err)
+	}
+	if got := svc.GetActiveGameForUser(p1.UserID); got == nil {
+		t.Fatalf("expected active game for user %s", p1.UserID)
+	}
+	_, _ = svc.JoinGame(ag5.ID, p2)
+	_, _, _ = ag5.Clock.CurrentTimes(StatusPlaying)
+	_, _ = svc.Resign(context.Background(), ag5.ID, p1.UserID)
 }

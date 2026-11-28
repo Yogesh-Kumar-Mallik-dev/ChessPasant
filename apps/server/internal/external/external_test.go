@@ -176,4 +176,10 @@ func TestExternalService_FullCoverage(t *testing.T) {
 	if isPrivateOrLoopbackIP(net.ParseIP("8.8.8.8")) {
 		t.Fatal("public IP should not be flagged")
 	}
+
+	// NewService initialization check
+	realSvc := NewService()
+	if realSvc == nil || realSvc.client == nil {
+		t.Fatal("expected initialized NewService")
+	}
 }

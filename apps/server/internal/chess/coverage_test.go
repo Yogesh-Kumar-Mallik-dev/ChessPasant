@@ -131,4 +131,41 @@ func TestChessUncoveredHelpersAndLifecycle(t *testing.T) {
 	if len(pgn.Moves) != 1 || pgn.Moves[0].SAN != "e4" {
 		t.Fatalf("unexpected PGN moves: %+v", pgn.Moves)
 	}
+
+	// PieceType.String, MarshalJSON, UnmarshalJSON
+	for _, pt := range []PieceType{Pawn, Knight, Bishop, Rook, Queen, King, NoPiece} {
+		_ = pt.String()
+		b, err := pt.MarshalJSON()
+		if err != nil {
+			t.Fatalf("MarshalJSON failed: %v", err)
+		}
+		var out PieceType
+		_ = out.UnmarshalJSON(b)
+	}
+	for _, raw := range []string{`"queen"`, `"rook"`, `"bishop"`, `"knight"`, `"pawn"`, `"king"`, `"unknown"`} {
+		var out PieceType
+		_ = out.UnmarshalJSON([]byte(raw))
+	}
+
+	// Rules: IsStalemate + CanOpponentMate
+	stalematePos, _ := FromFEN("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")
+	if !IsStalemate(stalematePos) {
+		t.Fatalf("expected stalemate")
+	}
+	initPos2, _ := FromFEN(StartingFEN)
+	if IsStalemate(initPos2) {
+		t.Fatalf("initial position is not stalemate")
+	}
+	loneKing, _ := FromFEN("4k3/8/8/8/8/8/8/4K3 w - - 0 1")
+	if CanOpponentMate(loneKing, Black) {
+		t.Fatalf("lone king cannot mate")
+	}
+	knVsK, _ := FromFEN("4k3/8/8/8/8/8/8/4K1N1 b - - 0 1")
+	if CanOpponentMate(knVsK, White) {
+		t.Fatalf("K+N vs K cannot mate")
+	}
+	kpVsK, _ := FromFEN("4k3/8/8/8/8/8/4P3/4K3 b - - 0 1")
+	if !CanOpponentMate(kpVsK, White) {
+		t.Fatalf("K+P can theoretically mate")
+	}
 }
