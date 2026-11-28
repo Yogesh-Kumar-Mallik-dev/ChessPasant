@@ -63,11 +63,15 @@ type PlatformComparison struct {
 }
 
 type Service struct {
-	client *http.Client
+	client          *http.Client
+	chessComBaseURL string
+	lichessBaseURL  string
 }
 
 func NewService() *Service {
 	return &Service{
+		chessComBaseURL: "https://api.chess.com",
+		lichessBaseURL:  "https://lichess.org",
 		client: &http.Client{
 			Timeout: 10 * time.Second,
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
@@ -96,7 +100,11 @@ func (s *Service) FetchChessComStats(ctx context.Context, username string) (*Pla
 	if err := validateExternalUsername(username); err != nil {
 		return nil, err
 	}
-	url := fmt.Sprintf("https://api.chess.com/pub/player/%s/stats", strings.ToLower(username))
+	base := s.chessComBaseURL
+	if base == "" {
+		base = "https://api.chess.com"
+	}
+	url := fmt.Sprintf("%s/pub/player/%s/stats", base, strings.ToLower(username))
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
@@ -170,7 +178,11 @@ func (s *Service) FetchLichessStats(ctx context.Context, username string) (*Plat
 	if err := validateExternalUsername(username); err != nil {
 		return nil, err
 	}
-	url := fmt.Sprintf("https://lichess.org/api/user/%s", strings.ToLower(username))
+	base := s.lichessBaseURL
+	if base == "" {
+		base = "https://lichess.org"
+	}
+	url := fmt.Sprintf("%s/api/user/%s", base, strings.ToLower(username))
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
@@ -239,7 +251,11 @@ func (s *Service) FetchLichessRecentGames(ctx context.Context, username string, 
 		limit = 100
 	}
 
-	url := fmt.Sprintf("https://lichess.org/api/games/user/%s?max=%d&pgnInJson=true&clocks=false&evals=false&opening=true", strings.ToLower(username), limit)
+	base := s.lichessBaseURL
+	if base == "" {
+		base = "https://lichess.org"
+	}
+	url := fmt.Sprintf("%s/api/games/user/%s?max=%d&pgnInJson=true&clocks=false&evals=false&opening=true", base, strings.ToLower(username), limit)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
@@ -353,8 +369,12 @@ func (s *Service) FetchChessComRecentGames(ctx context.Context, username string,
 		limit = 100
 	}
 
+	base := s.chessComBaseURL
+	if base == "" {
+		base = "https://api.chess.com"
+	}
 	// 1. Query the player's full monthly archives list
-	archivesURL := fmt.Sprintf("https://api.chess.com/pub/player/%s/games/archives", strings.ToLower(username))
+	archivesURL := fmt.Sprintf("%s/pub/player/%s/games/archives", base, strings.ToLower(username))
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, archivesURL, nil)
 	if err != nil {
 		return nil, err
@@ -379,11 +399,11 @@ func (s *Service) FetchChessComRecentGames(ctx context.Context, username string,
 	if len(archiveURLs) == 0 {
 		now := time.Now().UTC()
 		archiveURLs = []string{
-			fmt.Sprintf("https://api.chess.com/pub/player/%s/games/%d/%02d", strings.ToLower(username), now.Year(), int(now.Month())),
+			fmt.Sprintf("%s/pub/player/%s/games/%d/%02d", base, strings.ToLower(username), now.Year(), int(now.Month())),
 		}
 		prev := now.AddDate(0, -1, 0)
 		archiveURLs = append([]string{
-			fmt.Sprintf("https://api.chess.com/pub/player/%s/games/%d/%02d", strings.ToLower(username), prev.Year(), int(prev.Month())),
+			fmt.Sprintf("%s/pub/player/%s/games/%d/%02d", base, strings.ToLower(username), prev.Year(), int(prev.Month())),
 		}, archiveURLs...)
 	}
 

@@ -6,24 +6,45 @@ class SoundEffects {
   factory SoundEffects() => _instance;
   SoundEffects._internal();
 
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _player;
   double _volume = 0.85;
   bool _enabled = true;
 
   double get volume => _volume;
   bool get isEnabled => _enabled;
 
+  AudioPlayer? _ensurePlayer() {
+    if (!_enabled) return null;
+    if (_player != null) return _player;
+    try {
+      _player = AudioPlayer();
+    } catch (_) {
+      return null;
+    }
+    return _player;
+  }
+
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _volume = prefs.getDouble('chess_volume') ?? 0.85;
     _enabled = prefs.getBool('chess_sound_enabled') ?? true;
-    await _player.setVolume(_volume);
-    await _player.setReleaseMode(ReleaseMode.stop);
+    final p = _ensurePlayer();
+    if (p != null) {
+      try {
+        await p.setVolume(_volume);
+        await p.setReleaseMode(ReleaseMode.stop);
+      } catch (_) {}
+    }
   }
 
   Future<void> setVolume(double val) async {
     _volume = val.clamp(0.0, 1.0);
-    await _player.setVolume(_volume);
+    final p = _ensurePlayer();
+    if (p != null) {
+      try {
+        await p.setVolume(_volume);
+      } catch (_) {}
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('chess_volume', _volume);
   }
@@ -35,10 +56,11 @@ class SoundEffects {
   }
 
   Future<void> play(String name) async {
-    if (!_enabled) return;
+    final p = _ensurePlayer();
+    if (p == null) return;
     try {
-      await _player.stop();
-      await _player.play(AssetSource('sounds/$name.mp3'), volume: _volume);
+      await p.stop();
+      await p.play(AssetSource('sounds/$name.mp3'), volume: _volume);
     } catch (_) {}
   }
 

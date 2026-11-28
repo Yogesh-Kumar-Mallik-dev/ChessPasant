@@ -49,6 +49,7 @@ class ApiClient {
 
   String? get authToken => _authToken;
   bool get isAuthenticated => _authToken != null && _authToken!.isNotEmpty;
+  Dio get dioClient => _dio;
 
   // Authentication
   Future<Map<String, dynamic>> login(String username, String password) async {

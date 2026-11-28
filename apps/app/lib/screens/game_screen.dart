@@ -14,12 +14,21 @@ class GameScreen extends StatefulWidget {
   final String gameId;
   final String token;
   final String currentUserId;
+  final GameSocketClient Function({
+    required String gameId,
+    required String token,
+    required Function(Map<String, dynamic> data) onMessage,
+    required Function() onConnected,
+    required Function(dynamic error) onError,
+    required Function() onDisconnected,
+  })? socketFactory;
 
   const GameScreen({
     super.key,
     required this.gameId,
     required this.token,
     required this.currentUserId,
+    this.socketFactory,
   });
 
   @override
@@ -64,20 +73,36 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _connectSocket() {
-    _socket = GameSocketClient(
-      gameId: widget.gameId,
-      token: widget.token,
-      onConnected: () {
-        if (mounted) setState(() => _isConnected = true);
-      },
-      onDisconnected: () {
-        if (mounted) setState(() => _isConnected = false);
-      },
-      onError: (_) {
-        if (mounted) setState(() => _isConnected = false);
-      },
-      onMessage: _handleServerMessage,
-    );
+    final factory = widget.socketFactory;
+    _socket = factory != null
+        ? factory(
+            gameId: widget.gameId,
+            token: widget.token,
+            onConnected: () {
+              if (mounted) setState(() => _isConnected = true);
+            },
+            onDisconnected: () {
+              if (mounted) setState(() => _isConnected = false);
+            },
+            onError: (_) {
+              if (mounted) setState(() => _isConnected = false);
+            },
+            onMessage: _handleServerMessage,
+          )
+        : GameSocketClient(
+            gameId: widget.gameId,
+            token: widget.token,
+            onConnected: () {
+              if (mounted) setState(() => _isConnected = true);
+            },
+            onDisconnected: () {
+              if (mounted) setState(() => _isConnected = false);
+            },
+            onError: (_) {
+              if (mounted) setState(() => _isConnected = false);
+            },
+            onMessage: _handleServerMessage,
+          );
     _socket!.connect();
   }
 

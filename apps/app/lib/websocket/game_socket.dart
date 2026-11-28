@@ -13,6 +13,7 @@ class GameSocketClient {
   final Function() onConnected;
   final Function(dynamic error) onError;
   final Function() onDisconnected;
+  final WebSocketChannel Function(Uri uri)? channelFactory;
 
   GameSocketClient({
     required this.gameId,
@@ -21,12 +22,13 @@ class GameSocketClient {
     required this.onConnected,
     required this.onError,
     required this.onDisconnected,
+    this.channelFactory,
   });
 
   void connect({String host = 'chess.yogeshmallik.in'}) {
     final uri = Uri.parse('wss://$host/ws?gameId=$gameId&token=$token');
     try {
-      _channel = WebSocketChannel.connect(uri);
+      _channel = (channelFactory ?? WebSocketChannel.connect)(uri);
       onConnected();
 
       _sub = _channel!.stream.listen(

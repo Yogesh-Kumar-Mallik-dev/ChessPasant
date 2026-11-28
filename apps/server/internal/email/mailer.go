@@ -6,6 +6,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"log"
 	"net"
@@ -32,6 +33,7 @@ type Config struct {
 type UniversalMailer struct {
 	cfg        Config
 	httpClient *http.Client
+	resendURL  string
 }
 
 func NewMailer(cfg Config) Mailer {
@@ -40,6 +42,7 @@ func NewMailer(cfg Config) Mailer {
 		httpClient: &http.Client{
 			Timeout: 10 * time.Second,
 		},
+		resendURL: "https://api.resend.com/emails",
 	}
 }
 
@@ -122,7 +125,7 @@ func (m *UniversalMailer) SendVerificationOTP(ctx context.Context, toEmail, user
     </tr>
   </table>
 </body>
-</html>`, username, otp, time.Now().Year())
+</html>`, html.EscapeString(username), otp, time.Now().Year())
 
 	plainText := fmt.Sprintf("Welcome, %s!\n\nYour ChessPasant verification code is: %s\n\nThis code expires in 10 minutes. If you did not request this, please ignore this email.\n\n- The ChessPasant Team", username, otp)
 
@@ -149,7 +152,11 @@ func (m *UniversalMailer) sendViaResend(ctx context.Context, from, toEmail, subj
 		return fmt.Errorf("failed to marshal resend payload: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.resend.com/emails", bytes.NewReader(bodyBytes))
+	resendURL := m.resendURL
+	if resendURL == "" {
+		resendURL = "https://api.resend.com/emails"
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, resendURL, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return fmt.Errorf("failed to create resend request: %w", err)
 	}
