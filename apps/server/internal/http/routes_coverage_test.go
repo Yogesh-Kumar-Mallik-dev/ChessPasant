@@ -441,18 +441,36 @@ func TestHTTPRoutes_ComprehensiveCoverage(t *testing.T) {
 	closeW := httptest.NewRecorder()
 	rt.ServeHTTP(closeW, closeReq)
 
-	// Friend respond & remove
+	// Friend respond, list accepted friends, then remove
 	for fid := range fRepo.friendships {
 		_ = doReq(rt, "POST", "/api/v1/friends/respond", map[string]interface{}{"requestId": fid, "accept": true}, pairBob.AccessToken)
+		_ = doReq(rt, "GET", "/api/v1/friends", nil, aliceTok)
+		_ = doReq(rt, "GET", "/api/v1/friends", nil, pairBob.AccessToken)
 		_ = doReq(rt, "DELETE", "/api/v1/friends/"+uBob.ID.Hex(), nil, aliceTok)
 		break
 	}
-	// Challenge respond & cancel
+	// Challenge: cancel first, create second and ACCEPT it!
 	for cid := range fRepo.challenges {
 		_ = doReq(rt, "POST", "/api/v1/challenges/"+cid+"/cancel", nil, aliceTok)
-		_ = doReq(rt, "POST", "/api/v1/challenges/"+cid+"/respond", map[string]interface{}{"accept": false}, pairBob.AccessToken)
 		break
 	}
+	wChal2 := doReq(rt, "POST", "/api/v1/challenges", map[string]interface{}{
+		"challengedId": uBob.ID.Hex(), "initial": 300, "increment": 2, "rated": true, "colorPref": "white",
+	}, aliceTok)
+	var chal2Resp map[string]interface{}
+	_ = json.Unmarshal(wChal2.Body.Bytes(), &chal2Resp)
+	if chObj, ok := chal2Resp["challenge"].(map[string]interface{}); ok {
+		if cid2, ok := chObj["id"].(string); ok {
+			_ = doReq(rt, "POST", "/api/v1/challenges/"+cid2+"/respond", map[string]interface{}{"accept": true}, pairBob.AccessToken)
+		}
+	}
+	// User search, active game, and validation branches
+	_ = doReq(rt, "GET", "/api/v1/users/search?q=ali", nil, aliceTok)
+	_ = doReq(rt, "GET", "/api/v1/games/active", nil, aliceTok)
+	_ = doReq(rt, "PUT", "/api/v1/users/profile", "bad-json", aliceTok)
+	_ = doReq(rt, "POST", "/api/v1/users/link-accounts", "bad-json", aliceTok)
+	_ = doReq(rt, "POST", "/api/v1/puzzles/"+pid.Hex()+"/solve", "bad-json", aliceTok)
+	_ = doReq(rt, "POST", "/api/v1/auth/register", "bad-json", "")
 
 	// WS ticket + live WebSocket upgrade check via httptest.NewServer
 	wTicket := doReq(rt, "POST", "/api/v1/ws/ticket", nil, aliceTok)

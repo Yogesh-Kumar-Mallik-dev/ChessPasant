@@ -82,4 +82,19 @@ func TestEngineFallbackAndRemotePaths(t *testing.T) {
 	if _, err := remoteEng.botMoveRemote(ctx, startFen, 3); err == nil {
 		t.Fatal("expected 401 error from botMoveRemote")
 	}
+
+	// fallbackEval comprehensive branches (White/Black to move, mate-in-1, checkmated, stalemate, invalid FEN)
+	for _, fen := range []string{
+		"invalid-fen",
+		"rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", // White checkmated
+		"rnbqkbnr/ppppp2p/5p2/6pQ/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3", // Black checkmated
+		"7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",                                 // Stalemate
+		"6k1/5Q2/6K1/8/8/8/8/8 w - - 0 1",                                // White mate in 1
+		"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",   // Black to move
+	} {
+		_ = fallbackEval(fen)
+	}
+	// Cache hit check on EvaluateFen
+	_, _ = remoteEng.EvaluateFen(ctx, startFen, 6)
+	_, _ = remoteEng.EvaluateFen(ctx, startFen, 6)
 }

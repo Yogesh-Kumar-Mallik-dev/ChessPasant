@@ -76,6 +76,46 @@ class ScreenMockHttpAdapter implements HttpClientAdapter {
       payload = {'status': 'queued'};
     } else if (options.path.contains('/matchmaking/status')) {
       payload = {'status': 'searching'};
+    } else if (options.path.contains('/friends')) {
+      payload = {
+        'friends': [
+          {'id': 'u2', 'username': 'bob', 'rating': 1320, 'online': true}
+        ],
+        'pendingRequests': [
+          {'id': 'fr1', 'fromUserId': 'u3', 'fromUsername': 'carol'}
+        ],
+      };
+    } else if (options.path.contains('/challenges')) {
+      payload = {
+        'incoming': [
+          {
+            'id': 'ch1',
+            'challengerId': 'u2',
+            'challengerUsername': 'bob',
+            'initialSeconds': 300,
+            'increment': 0,
+            'rated': false,
+          }
+        ],
+        'outgoing': [],
+      };
+    } else if (options.path.contains('/users/search')) {
+      payload = {
+        'users': [
+          {'id': 'u2', 'username': 'bob', 'rating': 1320}
+        ]
+      };
+    } else if (options.path.contains('/external-stats')) {
+      payload = {
+        'username': 'alice',
+        'chessComUser': 'alice_cc',
+        'lichessUser': 'alice_li',
+        'chessPasant': {'bullet': 1100, 'blitz': 1250, 'rapid': 1300},
+      };
+    } else if (options.path.contains('/external-games')) {
+      payload = {'games': []};
+    } else if (options.path.contains('/games')) {
+      payload = {'games': []};
     }
     return ResponseBody.fromBytes(
       utf8.encode(jsonEncode(payload)),
@@ -480,6 +520,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       for (final authLabel in ['Logout', 'Sign Out']) {
         final f = find.textContaining(authLabel);
+        if (f.evaluate().isNotEmpty) {
+          await tester.ensureVisible(f.first);
+          await tester.tap(f.first, warnIfMissed: false);
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+      }
+    });
+
+    testWidgets('boots logged-in Profile, Friends, Challenges, and Leaderboard', (tester) async {
+      SharedPreferences.setMockInitialValues({'access_token': 'tok_screen_123'});
+      await ApiClient().init();
+      await tester.pumpWidget(const MaterialApp(
+        home: HomeScreen(),
+      ));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.text('Profile'));
+      await tester.pump(const Duration(milliseconds: 350));
+
+      for (final label in ['Friends', 'Challenges', 'Leaderboard', 'Edit', 'Link']) {
+        final f = find.textContaining(label);
         if (f.evaluate().isNotEmpty) {
           await tester.ensureVisible(f.first);
           await tester.tap(f.first, warnIfMissed: false);
