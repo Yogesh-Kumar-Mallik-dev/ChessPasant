@@ -12,18 +12,35 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func main() {
+func resolveCleanUsersConfig(args []string, getenv func(string) string) (string, string) {
 	mongoURI := "mongodb://127.0.0.1:27017"
-	if len(os.Args) > 1 && os.Args[1] != "" {
-		mongoURI = os.Args[1]
-	} else if env := os.Getenv("MONGODB_URI"); env != "" {
+	if len(args) > 1 && args[1] != "" {
+		mongoURI = args[1]
+	} else if env := getenv("MONGODB_URI"); env != "" {
 		mongoURI = env
 	}
 
 	dbName := "chess"
-	if env := os.Getenv("MONGODB_DATABASE"); env != "" {
+	if env := getenv("MONGODB_DATABASE"); env != "" {
 		dbName = env
 	}
+	return mongoURI, dbName
+}
+
+func purgeUsers(ctx context.Context, usersCol *mongo.Collection) (int64, int64, error) {
+	countBefore, err := usersCol.CountDocuments(ctx, bson.M{})
+	if err != nil {
+		return 0, 0, fmt.Errorf("failed to count users: %w", err)
+	}
+	res, err := usersCol.DeleteMany(ctx, bson.M{})
+	if err != nil {
+		return countBefore, 0, fmt.Errorf("failed to delete users: %w", err)
+	}
+	return countBefore, res.DeletedCount, nil
+}
+
+func main() {
+	mongoURI, dbName := resolveCleanUsersConfig(os.Args, os.Getenv)
 
 	log.Printf("Connecting to MongoDB at %s (db: %s)...", mongoURI, dbName)
 
@@ -42,18 +59,11 @@ func main() {
 		log.Fatalf("MongoDB ping failed: %v", err)
 	}
 
-	db := client.Database(dbName)
-	usersCol := db.Collection("users")
-
-	countBefore, err := usersCol.CountDocuments(ctx, bson.M{})
+	usersCol := client.Database(dbName).Collection("users")
+	countBefore, deleted, err := purgeUsers(ctx, usersCol)
 	if err != nil {
-		log.Fatalf("Failed to count users: %v", err)
+		log.Fatalf("%v", err)
 	}
 
-	res, err := usersCol.DeleteMany(ctx, bson.M{})
-	if err != nil {
-		log.Fatalf("Failed to delete users: %v", err)
-	}
-
-	fmt.Printf("Successfully purged 'users' collection! (Found: %d, Deleted: %d)\n", countBefore, res.DeletedCount)
+	fmt.Printf("Successfully purged 'users' collection! (Found: %d, Deleted: %d)\n", countBefore, deleted)
 }

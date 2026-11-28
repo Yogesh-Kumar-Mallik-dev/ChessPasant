@@ -529,8 +529,10 @@ void main() {
     });
 
     testWidgets('boots logged-in Profile, Friends, Challenges, and Leaderboard', (tester) async {
-      SharedPreferences.setMockInitialValues({'access_token': 'tok_screen_123'});
+      SharedPreferences.setMockInitialValues({'auth_token': 'tok_screen_123'});
+      await ApiClient().setAuthToken('tok_screen_123');
       await ApiClient().init();
+      addTearDown(() async => ApiClient().setAuthToken(null));
       await tester.pumpWidget(const MaterialApp(
         home: HomeScreen(),
       ));

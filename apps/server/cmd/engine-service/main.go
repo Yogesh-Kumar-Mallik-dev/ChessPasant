@@ -22,15 +22,7 @@ func getEnv(k, def string) string {
 	return def
 }
 
-func main() {
-	port := getEnv("PORT", "9090")
-	secret := getEnv("ENGINE_SECRET", "chesspasant-engine-secret-2026")
-
-	eng := engine.NewStockfishEngine()
-	defer eng.Close()
-
-	revSrv := review.NewReviewService(eng)
-
+func buildEngineMux(secret string, eng *engine.StockfishEngine, revSrv *review.ReviewService) http.Handler {
 	mux := http.NewServeMux()
 
 	// Health check (public)
@@ -135,6 +127,19 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(res)
 	}))
+
+	return mux
+}
+
+func main() {
+	port := getEnv("PORT", "9090")
+	secret := getEnv("ENGINE_SECRET", "chesspasant-engine-secret-2026")
+
+	eng := engine.NewStockfishEngine()
+	defer eng.Close()
+
+	revSrv := review.NewReviewService(eng)
+	mux := buildEngineMux(secret, eng, revSrv)
 
 	srv := &http.Server{
 		Addr:         ":" + port,
