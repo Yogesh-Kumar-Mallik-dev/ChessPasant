@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChessPasant — Project Defense Presentation</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #121216;
+    --card: #18181b;
+    --card-hover: #1f1f24;
+    --border: #27272a;
+    --border-bright: #3f3f46;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --dim: #71717a;
+    --accent: #ffffff;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle Studio Noir ambient grid */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 45%, black 30%, transparent 85%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    width: 900px;
+    height: 520px;
+    top: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Top progress bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    z-index: 50;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(255,255,255,0.5);
+    transition: width 480ms var(--ease);
+  }
+
+  /* Responsive 16:9 stage */
+  .viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  .stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    transform-origin: center center;
+  }
+
+  /* Slide transitions */
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 46px 56px 56px 56px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(56px) scale(0.97);
+    filter: blur(5px);
+    transition:
+      opacity 580ms var(--ease),
+      transform 620ms var(--ease),
+      filter 580ms var(--ease);
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+    z-index: 2;
+  }
+
+  .slide.exit-left {
+    opacity: 0;
+    transform: translateX(-56px) scale(0.97);
+    filter: blur(5px);
+    z-index: 1;
+  }
+
+  .slide.exit-right {
+    opacity: 0;
+    transform: translateX(56px) scale(0.97);
+    filter: blur(5px);
+    z-index: 1;
+  }
+
+  /* Staggered reveal inside active slide */
+  .anim {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 520ms var(--ease), transform 560ms var(--ease);
+    transition-delay: calc(var(--d, 0) * 85ms + 120ms);
+  }
+  .slide.active .anim {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Header chrome */
+  .slide-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .kicker {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(255,255,255,0.7);
+  }
+  .brand-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  h1.slide-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  p.slide-sub {
+    font-size: 15.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 22px;
+    max-width: 920px;
+  }
+
+  /* Layout utilities */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .col-60-40 { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 24px; flex: 1; min-height: 0; }
+  .col-45-55 { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; flex: 1; min-height: 0; }
+
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%), var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mono-tag {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border-bright);
+    color: #e4e4e7;
+    white-space: nowrap;
+  }
+  .mono-tag.inv {
+    background: var(--accent);
+    color: #09090b;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  ul.clean li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13.8px;
+    line-height: 1.48;
+    color: #d4d4d8;
+  }
+  ul.clean li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+  ul.clean li strong { color: var(--text); }
+  code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 12px;
+    background: rgba(255,255,255,0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #f4f4f5;
+  }
+
+  /* Stat KPIs */
+  .kpi-num {
+    font-size: 34px;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .kpi-label {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.35;
+  }
+
+  /* Tables */
+  table.noir-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.2px;
+  }
+  table.noir-table th, table.noir-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.noir-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: rgba(255,255,255,0.025);
+  }
+  table.noir-table tr:last-child td { border-bottom: none; }
+  .check { color: #ffffff; font-weight: 700; }
+  .cross { color: #71717a; }
+
+  /* Screenshot frames */
+  .shot-frame {
+    position: relative;
+    background: #0b0b0e;
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+    cursor: zoom-in;
+    transition: transform 280ms var(--ease), border-color 280ms var(--ease);
+  }
+  .shot-frame:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,255,255,0.45);
+  }
+  .shot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 410px;
+    object-fit: contain;
+    background: #09090b;
+  }
+  .shot-cap {
+    padding: 8px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #111115;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Architecture boxes */
+  .arch-tier {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .arch-tier-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .arch-node {
+    background: var(--card);
+    border: 1px solid var(--border-bright);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .arch-node h4 { font-size: 13.5px; color: var(--text); margin-bottom: 3px; }
+  .arch-node p { font-size: 11.8px; color: var(--muted); line-height: 1.35; }
+  .arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  /* Coverage progress bars */
+  .bar-row { margin-bottom: 10px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .bar-track { height: 7px; background: #27272a; border-radius: 999px; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a1a1aa, #ffffff);
+    border-radius: 999px;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 800ms var(--ease) 280ms;
+  }
+  .slide.active .bar-fill { transform: scaleX(1); }
+
+  /* Bottom HUD */
+  .hud {
+    position: fixed;
+    bottom: 16px;
+    left: 28px;
+    right: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    background: rgba(18, 18, 22, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    border-radius: 999px;
+  }
+  .hud-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 180ms ease;
+  }
+  .hud-btn:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.08);
+  }
+  .hud-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    padding: 0 6px;
+  }
+
+  /* Slide Overview Grid Modal */
+  .grid-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 9, 11, 0.94);
+    backdrop-filter: blur(12px);
+    z-index: 80;
+    display: none;
+    flex-direction: column;
+    padding: 36px 48px;
+    overflow-y: auto;
+  }
+  .grid-modal.open { display: flex; }
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .grid-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+  .grid-item:hover, .grid-item.current {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .grid-item .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .grid-item .ttl { font-size: 14px; font-weight: 600; color: var(--text); }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(8px);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 12px;
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.85);
+  }
+
+  /* Cover slide styling */
+  .cover-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .cover-title {
+    font-size: 58px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    margin: 14px 0 14px 0;
+  }
+  .team-box {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .team-member {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .team-member .name { font-size: 13px; font-weight: 650; color: var(--text); }
+  .team-member .roll { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  @page { size: 1280px 720px; margin: 0; }
+
+  @media print {
+    body { overflow: visible; background: #09090b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .hud, .progress-track { display: none; }
+    .viewport { display: block; height: auto; }
+    .stage { width: 1280px; height: auto; transform: none !important; }
+    .slide {
+      position: relative;
+      overflow: hidden;
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      page-break-after: always;
+      height: 720px;
+    }
+    .anim, .bar-fill { opacity: 1 !important; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="viewport">
+  <div class="stage" id="stage">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" data-title="Title &amp; Team">
+      <div class="cover-wrap">
+        <div>
+          <div class="kicker anim" style="--d:0"><span class="kicker-dot"></span> B.Tech C.S.E. Final Year Project &bull; Nov 2026</div>
+          <h1 class="cover-title anim" style="--d:1">CHESSPASANT</h1>
+          <p class="slide-sub anim" style="--d:2" style="font-size: 17px;">
+            An Open-Source, Full-Stack Real-Time Competitive Chess &amp; Automated Tactical Analysis Platform built around <strong>Strict Server Authority</strong> and the <em>Studio Noir</em> monochrome design language.
+          </p>
+          <div class="anim" style="--d:3; display: flex; flex-wrap: wrap; gap: 8px;">
+            <span class="mono-tag inv">Go 1.24</span>
+            <span class="mono-tag">SvelteKit 5 + Tauri v2</span>
+            <span class="mono-tag">Flutter 3 AOT</span>
+            <span class="mono-tag">Stockfish 19 UCI</span>
+            <span class="mono-tag">MongoDB + Redis</span>
+          </div>
+          <div class="team-box anim" style="--d:4">
+            <div class="team-member"><div class="name">Yogesh</div><div class="roll">2400350100053</div></div>
+            <div class="team-member"><div class="name">Ratan Gupta</div><div class="roll">2400350100036</div></div>
+            <div class="team-member"><div class="name">Saurabh Pandey</div><div class="roll">2400350100041</div></div>
+          </div>
+          <div class="anim" style="--d:5; margin-top: 14px; font-size: 12.5px; color: var(--dim);">
+            Babu Banarsi Das Institute of Technology, Ghaziabad &bull; Affiliated to AKTU, Lucknow
+          </div>
+        </div>
+        <div class="anim" style="--d:3">
+          <div class="shot-frame" onclick="openLightbox('report_assets/ui_home.png')">
+            <img src="report_assets/ui_home.png" alt="ChessPasant Home Dashboard" />
+            <div class="shot-cap"><span>Studio Noir Web Dashboard &amp; Live Board</span><span class="mono-tag">Click to zoom</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM STATEMENT & COMPARISON -->
+    <section class="slide" data-title="Problem Statement &amp; Comparison">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 01 / Motivation &amp; Competitive Landscape</span>
+        <span class="brand-pill">ChessPasant vs. Industry</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Solving Paywalled Analytics &amp; Client-Trusted Cheating</h1>
+      <p class="slide-sub anim" style="--d:2">Commercial platforms lock post-game CAPS accuracy behind subscriptions, while naive client-trusted apps expose real-time matches to illegal moves and clock manipulation.</p>
+
+      <div class="col-45-55">
+        <div class="card anim" style="--d:3">
+          <div class="card-title">Core Engineering Objectives <span class="mono-tag">4 Pillars</span></div>
+          <ul class="clean">
+            <li><strong>Strict Server Authority:</strong> Zero trust in client move legality or clock timestamps; server owns board state &amp; monotonic clocks.</li>
+            <li><strong>Free Automated CAPS Review:</strong> Full Stockfish 19 UCI evaluation, win-probability curves, and 21 tactical motifs with no paywall.</li>
+            <li><strong>True Polyglot Clients:</strong> Reactive SvelteKit 5 Web/Tauri Desktop + AOT Flutter 3 Native Mobile sharing one unified Go API.</li>
+            <li><strong>Production Security:</strong> 6-digit OTP registration, JWT JTI revocation in Redis, trusted-proxy rate limits, and SSRF guards.</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:4">
+          <div class="card-title">Platform Comparison Matrix <span class="mono-tag">Table 2.1</span></div>
+          <table class="noir-table">
+            <thead>
+              <tr><th>Capability</th><th>Chess.com</th><th>Lichess</th><th>ChessPasant</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Automated CAPS Review</strong></td><td class="cross">Paywalled</td><td class="check">Free</td><td class="check">Free (SF19 + Fallback)</td></tr>
+              <tr><td><strong>Open-Source Monorepo</strong></td><td class="cross">Proprietary</td><td class="check">AGPL-3.0</td><td class="check">Full Monorepo</td></tr>
+              <tr><td><strong>Native Desktop (Tauri)</strong></td><td class="cross">Web Only</td><td class="cross">Web Only</td><td class="check">Linux / Win / macOS</td></tr>
+              <tr><td><strong>Native Mobile App</strong></td><td class="check">Closed</td><td class="check">Flutter</td><td class="check">Flutter 3 AOT</td></tr>
+              <tr><td><strong>Self-Hostable 1-Command</strong></td><td class="cross">No</td><td class="cross">Complex</td><td class="check"><code>./script.sh</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: SYSTEM ARCHITECTURE -->
+    <section class="slide" data-title="Multi-Tier System Architecture">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 02 / System Architecture</span>
+        <span class="brand-pill">Polyglot Multi-Tier</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">High-Level Polyglot Multi-Tier Architecture</h1>
+      <p class="slide-sub anim" style="--d:2">Stateless Go application servers mediate all real-time WebSockets, Stockfish 19 analysis, and polyglot MongoDB/Redis persistence.</p>
+
+      <div style="display: grid; grid-template-columns: 1fr 42px 1.25fr 42px 1fr; gap: 8px; flex: 1; align-items: stretch;">
+        <div class="arch-tier anim" style="--d:3">
+          <div class="arch-tier-head">Client Tier</div>
+          <div class="arch-node">
+            <h4>SvelteKit 2 / Svelte 5</h4>
+            <p>Static SPA + Runes state, Chessground/SVG Staunton board, Stockfish WASM sparring.</p>
+          </div>
+          <div class="arch-node">
+            <h4>Tauri v2 Desktop</h4>
+            <p>Native Rust wrapper for Arch Linux, Windows &amp; macOS with minimal RAM footprint.</p>
+          </div>
+          <div class="arch-node">
+            <h4>Flutter 3 / Dart 3</h4>
+            <p>AOT Android/Desktop app with 5-tab Studio Noir <code>NavigationDock</code>.</p>
+          </div>
+        </div>
+
+        <div class="arch-arrow anim" style="--d:4">HTTPS<br/>WSS<br/>&#8644;</div>
+
+        <div class="arch-tier anim" style="--d:4" style="border-color: var(--border-bright);">
+          <div class="arch-tier-head">Go 1.24 Authoritative Core</div>
+          <div class="arch-node">
+            <h4>Pure-Go Rules Engine (<code>internal/chess</code>)</h4>
+            <p>Deterministic FIDE move validation, Perft-verified, zero CGO.</p>
+          </div>
+          <div class="arch-node">
+            <h4>Game Rooms &amp; Clock Daemon</h4>
+            <p><code>sync.RWMutex</code> rooms + 100ms jitter-compensated monotonic timers.</p>
+          </div>
+          <div class="arch-node">
+            <h4>RFC 6455 WS Hub &amp; Matchmaking</h4>
+            <p>Single-use WS tickets + dynamic Elo-window pairing queues.</p>
+          </div>
+        </div>
+
+        <div class="arch-arrow anim" style="--d:5">UCI<br/>BSON<br/>&#8644;</div>
+
+        <div class="arch-tier anim" style="--d:5">
+          <div class="arch-tier-head">Compute &amp; Data Tier</div>
+          <div class="arch-node">
+            <h4>Stockfish 19 UCI Tier</h4>
+            <p>Remote HTTP microservice, local worker pool, or 2-ply Go minimax fallback.</p>
+          </div>
+          <div class="arch-node">
+            <h4>MongoDB (Persistent)</h4>
+            <p>Users, nested <code>moves[]</code> + CAPS <code>review</code> docs, puzzles, friends.</p>
+          </div>
+          <div class="arch-node">
+            <h4>Redis (Ephemeral)</h4>
+            <p>Pub/Sub room fan-out, 6-digit OTPs, JWT JTI blacklist, WS tickets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PURE-GO FIDE ENGINE & PERFT -->
+    <section class="slide" data-title="Pure-Go FIDE Rules Engine">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 03 / Backend Domain Engine</span>
+        <span class="brand-pill">internal/chess</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Deterministic Pure-Go FIDE Engine &amp; Perft Proof</h1>
+      <p class="slide-sub anim" style="--d:2">Zero external engine dependency for move legality: every incoming move is validated against complete FIDE rules in microseconds.</p>
+
+      <div class="grid-2">
+        <div class="card anim" style="--d:3">
+          <div class="card-title">Complete FIDE Ruleset <span class="mono-tag inv">98.0% Coverage</span></div>
+          <ul class="clean">
+            <li><strong>Bit-Exact Legal Move Generation:</strong> Pseudo-legal generation followed by king-safety filtering against sliding &amp; knight attacks.</li>
+            <li><strong>Special Chess Mechanics:</strong> Kingside/Queenside castling (checking empty &amp; unattacked transit squares), en passant targets, and 4-way promotion.</li>
+            <li><strong>Draw &amp; Termination Detection:</strong> Checkmate, stalemate, 50-move halfmove clock, threefold repetition, and insufficient material (K vs K, K+B vs K, K+N vs K).</li>
+            <li><strong>Standard Notation Serialization:</strong> Full FEN parsing/export and disambiguated Standard Algebraic Notation (SAN) + UCI coordinates.</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:4">
+          <div class="card-title">Perft Combinatorial Tree Verification <span class="mono-tag">100% Exact</span></div>
+          <table class="noir-table" style="margin-bottom: 16px;">
+            <thead>
+              <tr><th>Depth</th><th>Expected Nodes</th><th>ChessPasant</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Depth 1</td><td>20</td><td>20</td><td class="check">&#10003; Exact</td></tr>
+              <tr><td>Depth 2</td><td>400</td><td>400</td><td class="check">&#10003; Exact</td></tr>
+              <tr><td>Depth 3</td><td>8,902</td><td>8,902</td><td class="check">&#10003; Exact</td></tr>
+              <tr><td>Depth 4</td><td>197,281</td><td>197,281</td><td class="check">&#10003; Exact</td></tr>
+            </tbody>
+          </table>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); background: #0d0d10; padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+            &gt; go test -v ./internal/chess/...<br/>
+            PASS: TestPerftInitialPosition (D1..D4)<br/>
+            coverage: 98.0% of statements
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: REAL-TIME GAMEPLAY, CLOCKS & WEBSOCKETS -->
+    <section class="slide" data-title="Strict Server Authority &amp; WebSockets">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 04 / Real-Time Multiplayer Core</span>
+        <span class="brand-pill">matchmaking &bull; game &bull; websocket</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Matchmaking, Authoritative Clocks &amp; RFC 6455 Hub</h1>
+      <p class="slide-sub anim" style="--d:2">Sub-50ms move broadcast with zero race conditions, Elo-window pairing, and multi-node horizontal WebSocket fan-out.</p>
+
+      <div class="grid-3" style="flex: 1;">
+        <div class="card anim" style="--d:3">
+          <div class="card-title">Dynamic Matchmaking <span class="mono-tag">91.5% Cov</span></div>
+          <ul class="clean">
+            <li><strong>Time Controls:</strong> Bullet, Blitz, Rapid, and Classical pools (<code>internal/rating</code>).</li>
+            <li><strong>Elo Constants:</strong> <code>MinRating = 100</code>, <code>DefaultRating = 400</code>, <code>DefaultKFactor = 32</code>.</li>
+            <li><strong>Expanding Window:</strong> Queue widens search radius every tick to minimize wait time without sacrificing fairness.</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:4">
+          <div class="card-title">Authoritative Game Daemon <span class="mono-tag">sync.RWMutex</span></div>
+          <ul class="clean">
+            <li><strong>100ms Jitter Compensation:</strong> Deducts elapsed server-monotonic duration while absorbing minor network jitter.</li>
+            <li><strong>Atomic Finalization:</strong> Updates Elo, writes game BSON to MongoDB, and triggers flag/resign/draw states cleanly.</li>
+            <li><strong>Bot Sparring Mode:</strong> Seamless server-managed AI turns with configurable Elo personas.</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:5">
+          <div class="card-title">Concurrent WS Hub <span class="mono-tag">RFC 6455</span></div>
+          <ul class="clean">
+            <li><strong>Single-Use WS Tickets:</strong> Short-TTL Redis tokens prevent JWT exposure in WebSocket query strings.</li>
+            <li><strong>Room + Spectator Fan-Out:</strong> Separate player &amp; spectator channels with non-blocking send buffers.</li>
+            <li><strong>Redis Pub/Sub:</strong> Broadcasts moves across horizontally scaled Go API instances.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: HYBRID STOCKFISH 19 & CAPS PIPELINE -->
+    <section class="slide" data-title="Stockfish 19 &amp; CAPS Review">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 05 / Automated Tactical Engine</span>
+        <span class="brand-pill">engine &bull; review</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Hybrid Stockfish 19 UCI &amp; CAPS Review Pipeline</h1>
+      <p class="slide-sub anim" style="--d:2">Three-tier resilient analysis architecture converting raw centipawns into human-readable tactical insights and CAPS accuracy scores.</p>
+
+      <div class="col-45-55">
+        <div class="card anim" style="--d:3">
+          <div class="card-title">3-Tier Engine &amp; 21 Tactical Motifs <span class="mono-tag">87.5% Cov</span></div>
+          <ul class="clean">
+            <li><strong>Tier 1 — Remote HTTP Microservice:</strong> Authenticated <code>cmd/engine-service</code> offloads heavy Stockfish 19 NNUE search.</li>
+            <li><strong>Tier 2 — Local UCI Worker Pool:</strong> Managed Stockfish sub-processes for single-node deployments.</li>
+            <li><strong>Tier 3 — Pure-Go Fallback:</strong> Deterministic 2-ply minimax evaluator guarantees zero downtime if UCI is unavailable.</li>
+            <li><strong>CAPS Scoring:</strong> Logistic win-probability curve classifies <em>Brilliant, Best, Inaccuracy, Mistake, Blunder</em> + <strong>21 Tactical Motifs</strong> (fork, pin, skewer, discovered check, etc.).</li>
+          </ul>
+        </div>
+        <div class="anim" style="--d:4">
+          <div class="shot-frame" onclick="openLightbox('report_assets/ui_analysis.png')">
+            <img src="report_assets/ui_analysis.png" alt="CAPS Analysis Laboratory" />
+            <div class="shot-cap"><span>Live CAPS Review Laboratory &amp; Eval Bar</span><span class="mono-tag">ui_analysis.png</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: DATABASE & SECURITY HARDENING -->
+    <section class="slide" data-title="Polyglot Persistence &amp; Security">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 06 / Persistence &amp; Security</span>
+        <span class="brand-pill">MongoDB &bull; Redis &bull; Auth</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Polyglot Persistence &amp; Defense-in-Depth Security</h1>
+      <p class="slide-sub anim" style="--d:2">Combining MongoDB's atomic document model with Redis's sub-millisecond TTL keyspace and strict input/network validation.</p>
+
+      <div class="grid-2">
+        <div class="card anim" style="--d:3">
+          <div class="card-title">Why MongoDB + Redis? <span class="mono-tag">Polyglot DB</span></div>
+          <ul class="clean">
+            <li><strong>Atomic Game + Review Reads:</strong> Embeds full <code>moves[]</code> arrays and nested CAPS <code>review</code> objects in one indexed BSON read—zero multi-table SQL <code>JOIN</code>s.</li>
+            <li><strong>Schema Agility:</strong> Adding new tactical motifs or external Chess.com/Lichess stats requires zero <code>ALTER TABLE</code> migration locks.</li>
+            <li><strong>Redis Ephemeral Speed:</strong> Native TTL handles 6-digit OTPs, revoked JWT JTIs, single-use WS tickets, and sliding-window rate limits.</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:4">
+          <div class="card-title">Security Hardening Controls <span class="mono-tag inv">Audited</span></div>
+          <ul class="clean">
+            <li><strong>Multi-Factor OTP Auth:</strong> 6-digit SMTP email verification + rotating JWT access/refresh tokens with instant JTI revocation.</li>
+            <li><strong>Trusted-Proxy Rate Limiting:</strong> Honors <code>X-Forwarded-For</code> only when TCP <code>RemoteAddr</code> is a trusted proxy CIDR.</li>
+            <li><strong>SSRF Guard on External Sync:</strong> Concurrent Chess.com/Lichess fetcher blocks redirects resolving to loopback/private IPs.</li>
+            <li><strong>Magic-Byte Avatar Validation:</strong> Verifies PNG/JPEG/WebP binary headers rather than trusting MIME extensions.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: WEB & DESKTOP UI/UX -->
+    <section class="slide" data-title="Web &amp; Desktop UI/UX">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 07 / Frontend &amp; UI/UX</span>
+        <span class="brand-pill">SvelteKit 5 &bull; Tauri v2</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Studio Noir Web &amp; Responsive Sparring Workspace</h1>
+      <p class="slide-sub anim" style="--d:2">Distraction-free monochrome ergonomics with <code>100dvh</code> viewport clamping, crisp vector Staunton pieces, and offline WASM Stockfish.</p>
+
+      <div style="display: grid; grid-template-columns: 1.15fr 1.15fr 0.62fr; gap: 18px; align-items: start;">
+        <div class="anim" style="--d:3">
+          <div class="shot-frame" onclick="openLightbox('report_assets/ui_home.png')">
+            <img src="report_assets/ui_home.png" alt="Web Home" />
+            <div class="shot-cap"><span>Home &amp; Quick Pairing</span><span class="mono-tag">Web</span></div>
+          </div>
+        </div>
+        <div class="anim" style="--d:4">
+          <div class="shot-frame" onclick="openLightbox('report_assets/ui_play.png')">
+            <img src="report_assets/ui_play.png" alt="Bot Sparring" />
+            <div class="shot-cap"><span>Bot Sparring (Elena 800 Elo)</span><span class="mono-tag">WASM</span></div>
+          </div>
+        </div>
+        <div class="anim" style="--d:5">
+          <div class="shot-frame" onclick="openLightbox('report_assets/web_mobile.png')">
+            <img src="report_assets/web_mobile.png" alt="Web Mobile Responsive" />
+            <div class="shot-cap"><span>Mobile Web</span><span class="mono-tag">390px</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: NATIVE FLUTTER & DISTRIBUTION -->
+    <section class="slide" data-title="Flutter Mobile &amp; Distribution">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 08 / Native Cross-Platform</span>
+        <span class="brand-pill">Flutter 3 &bull; Multi-OS</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Native Flutter Mobile &amp; Multi-Platform Releases</h1>
+      <p class="slide-sub anim" style="--d:2">Ahead-of-Time compiled Dart/Flutter mobile experience paired with a unified cross-platform distribution portal.</p>
+
+      <div style="display: grid; grid-template-columns: 0.62fr 0.62fr 1.35fr; gap: 20px; align-items: start;">
+        <div class="anim" style="--d:3">
+          <div class="shot-frame" onclick="openLightbox('report_assets/flutter_mobile_home.jpg')">
+            <img src="report_assets/flutter_mobile_home.jpg" alt="Flutter Play Dashboard" />
+            <div class="shot-cap"><span>Play &amp; Daily Tactic</span><span class="mono-tag">Flutter</span></div>
+          </div>
+        </div>
+        <div class="anim" style="--d:4">
+          <div class="shot-frame" onclick="openLightbox('report_assets/flutter_mobile_profile.jpg')">
+            <img src="report_assets/flutter_mobile_profile.jpg" alt="Flutter Player Profile" />
+            <div class="shot-cap"><span>Profile &amp; Dock</span><span class="mono-tag">Flutter</span></div>
+          </div>
+        </div>
+        <div class="anim" style="--d:5">
+          <div class="shot-frame" onclick="openLightbox('report_assets/ui_download.png')">
+            <img src="report_assets/ui_download.png" alt="Download Portal" />
+            <div class="shot-cap"><span>Native Release Portal (Android APK, Arch Linux AUR, iOS/Desktop)</span><span class="mono-tag">v0.2.3</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: TESTING & COVERAGE AUDIT -->
+    <section class="slide" data-title="Testing &amp; Coverage Audit">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 09 / Verification &amp; QA</span>
+        <span class="brand-pill">Go &bull; Vitest &bull; Flutter Test</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">Multi-Stack Automated Testing &amp; Coverage Audit</h1>
+      <p class="slide-sub anim" style="--d:2">100% offline reproducible test suites across all three stacks uncovered and fixed real concurrency, persistence, and layout defects.</p>
+
+      <div class="grid-3" style="margin-bottom: 18px;">
+        <div class="card anim" style="--d:3">
+          <div class="kpi-num">76.0%</div>
+          <div class="kpi-label"><strong>Go Backend Overall</strong><br/>Core packages: <code>chess</code> 98.0%, <code>rating</code> 95.3%, <code>matchmaking</code> 91.5%, <code>review</code> 87.5%</div>
+        </div>
+        <div class="card anim" style="--d:4">
+          <div class="kpi-num">36 / 36</div>
+          <div class="kpi-label"><strong>Web Vitest Suite Passing</strong><br/>65.9% <code>src/lib</code> coverage &amp; <strong>0</strong> <code>svelte-check</code> type errors</div>
+        </div>
+        <div class="card anim" style="--d:5">
+          <div class="kpi-num">28 / 28</div>
+          <div class="kpi-label"><strong>Flutter Tests Passing</strong><br/>62.8% LCOV line coverage &amp; <strong>0</strong> <code>flutter analyze</code> issues</div>
+        </div>
+      </div>
+
+      <div class="card anim" style="--d:5">
+        <div class="card-title">Verified Package Coverage Breakdown <span class="mono-tag">Offline Reproducible</span></div>
+        <div class="grid-2" style="gap: 28px;">
+          <div>
+            <div class="bar-row"><div class="bar-meta"><span><code>internal/chess</code> (FIDE Engine &amp; Perft)</span><span>98.0%</span></div><div class="bar-track"><div class="bar-fill" style="width:98%"></div></div></div>
+            <div class="bar-row"><div class="bar-meta"><span><code>internal/rating</code> (Elo &amp; Pools)</span><span>95.3%</span></div><div class="bar-track"><div class="bar-fill" style="width:95.3%"></div></div></div>
+            <div class="bar-row"><div class="bar-meta"><span><code>internal/matchmaking</code> (Queue Engine)</span><span>91.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:91.5%"></div></div></div>
+          </div>
+          <div>
+            <div class="bar-row"><div class="bar-meta"><span><code>internal/review</code> (CAPS &amp; 21 Motifs)</span><span>87.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:87.5%"></div></div></div>
+            <div class="bar-row"><div class="bar-meta"><span><code>apps/web/src/lib</code> (Vitest V8)</span><span>65.9%</span></div><div class="bar-track"><div class="bar-fill" style="width:65.9%"></div></div></div>
+            <div class="bar-row"><div class="bar-meta"><span><code>apps/app</code> (Flutter LCOV)</span><span>62.8%</span></div><div class="bar-track"><div class="bar-fill" style="width:62.8%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: DEVOPS, CI/CD & 3-SERVER SCALABILITY -->
+    <section class="slide" data-title="CI/CD, 3-Server LB &amp; Scalability">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 10 / Operations &amp; Scalability</span>
+        <span class="brand-pill">./script.sh &bull; GitHub Actions &bull; 3-Server LB</span>
+      </div>
+      <h1 class="slide-title anim" style="--d:1">CI/CD Automation &amp; 3-Server Load-Balanced Topology</h1>
+      <p class="slide-sub anim" style="--d:2">Zero-friction developer ergonomics via <code>./script.sh</code> paired with automated multi-OS release pipelines and horizontal scaling.</p>
+
+      <div class="grid-2">
+        <div class="card anim" style="--d:3">
+          <div class="card-title">Automation &amp; CI/CD Pipelines <span class="mono-tag">.github/workflows</span></div>
+          <ul class="clean">
+            <li><strong><code>./script.sh</code> Orchestrator:</strong> Single CLI entrypoint for <code>dev</code>, <code>build</code>, <code>test</code>, <code>check</code>, and production container startup.</li>
+            <li><strong><code>ci-cd.yml</code>:</strong> Runs Go unit/race tests, SvelteKit build + <code>svelte-check</code>, Docker image builds, and SSH production rollout.</li>
+            <li><strong><code>native-release.yml</code>:</strong> Automated multi-platform builds for Android APK, Arch Linux AUR/<code>.pkg.tar.zst</code>, Windows, and macOS.</li>
+          </ul>
+        </div>
+        <div class="card anim" style="--d:4">
+          <div class="card-title">3-Server Load-Balanced Architecture <span class="mono-tag inv">Horizontal Scale</span></div>
+          <ul class="clean">
+            <li><strong>Node 1 — Reverse Proxy / Load Balancer:</strong> TLS termination, static SPA serving, and sticky WebSocket routing across API workers.</li>
+            <li><strong>Node 2 — Stateless Go API/WS + Engine Cluster:</strong> Scales WebSocket rooms via Redis Pub/Sub and isolates CPU-heavy Stockfish 19 <code>engine-service</code>.</li>
+            <li><strong>Node 3 — Data Persistence Tier:</strong> Dedicated MongoDB replica set &amp; Redis instance for durable BSON storage and sub-ms state.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: CONCLUSION & Q/A -->
+    <section class="slide" data-title="Conclusion &amp; Future Scope">
+      <div class="slide-top anim" style="--d:0">
+        <span class="kicker"><span class="kicker-dot"></span> 11 / Conclusion &amp; Roadmap</span>
+        <span class="brand-pill">Thank You</span>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+        <h1 class="slide-title anim" style="--d:1" style="font-size: 44px;">Conclusion &amp; Future Roadmap</h1>
+        <p class="slide-sub anim" style="--d:2" style="font-size: 16.5px;">
+          ChessPasant demonstrates that a <strong>Strict Server Authority</strong> architecture, free <strong>Stockfish 19 CAPS</strong> analytics, and a cohesive <strong>Studio Noir</strong> cross-platform experience can coexist in a clean, self-hostable monorepo.
+        </p>
+
+        <div class="grid-3 anim" style="--d:3; margin-bottom: 28px;">
+          <div class="card">
+            <div class="card-title">Verified Engineering</div>
+            <ul class="clean">
+              <li>Perft D1&ndash;D4 100% exact pure-Go rules</li>
+              <li>76% Go / 65.9% Web / 62.8% Flutter cov</li>
+              <li>Audited OTP, JWT JTI &amp; SSRF defenses</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Key Trade-Offs</div>
+            <ul class="clean">
+              <li>MongoDB chosen for nested BSON games</li>
+              <li>Redis Pub/Sub decouples WS state</li>
+              <li>2-ply Go fallback ensures 100% uptime</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title">Future Scope</div>
+            <ul class="clean">
+              <li>Swiss &amp; Arena tournament brackets</li>
+              <li>Opening book explorer &amp; repertoire</li>
+              <li>Push notifications for async challenges</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="anim" style="--d:4; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 20px;">
+          <div>
+            <div style="font-size: 22px; font-weight: 700;">Questions &amp; Live Demonstration</div>
+            <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Yogesh &bull; Ratan Gupta &bull; Saurabh Pandey &mdash; B.Tech C.S.E., BBDIT Ghaziabad</div>
+          </div>
+          <span class="mono-tag inv" style="font-size: 13px; padding: 8px 16px;">CHESSPASANT v0.2.3</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- HUD Navigation -->
+<div class="hud">
+  <div class="hud-group">
+    <button class="hud-btn" onclick="prevSlide()" title="Previous (Left Arrow)">&larr; Prev</button>
+    <span class="hud-counter" id="slideCounter">01 / 12</span>
+    <button class="hud-btn" onclick="nextSlide()" title="Next (Right Arrow / Space)">Next &rarr;</button>
+  </div>
+  <div class="hud-group">
+    <button class="hud-btn" onclick="toggleGrid()" title="Slide Overview (G)">Grid [G]</button>
+    <button class="hud-btn" onclick="toggleFullscreen()" title="Fullscreen (F)">Fullscreen [F]</button>
+  </div>
+</div>
+
+<!-- Overview Grid Modal -->
+<div class="grid-modal" id="gridModal">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2 style="font-size:22px;">Slide Overview</h2>
+    <button class="hud-btn" style="border-color:var(--border-bright); color:var(--text);" onclick="toggleGrid()">Close [Esc]</button>
+  </div>
+  <div class="grid-cards" id="gridCards"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="Screenshot Preview" />
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const stage = document.getElementById('stage');
+  const counter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const gridModal = document.getElementById('gridModal');
+  const gridCards = document.getElementById('gridCards');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  let current = 0;
+
+  function fitStage() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.96;
+    stage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  function buildGrid() {
+    gridCards.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const div = document.createElement('div');
+      div.className = 'grid-item' + (idx === current ? ' current' : '');
+      div.innerHTML = `<div class="num">SLIDE ${String(idx + 1).padStart(2, '0')}</div><div class="ttl">${s.dataset.title || ''}</div>`;
+      div.onclick = () => { goToSlide(idx); toggleGrid(false); };
+      gridCards.appendChild(div);
+    });
+  }
+
+  function updateHUD() {
+    counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+    buildGrid();
+  }
+
+  function goToSlide(nextIdx) {
+    if (nextIdx === current || nextIdx < 0 || nextIdx >= slides.length) return;
+    const dir = nextIdx > current ? 1 : -1;
+    const prevEl = slides[current];
+    const nextEl = slides[nextIdx];
+
+    slides.forEach(s => s.classList.remove('exit-left', 'exit-right'));
+    prevEl.classList.remove('active');
+    prevEl.classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+
+    nextEl.style.transition = 'none';
+    nextEl.style.transform = `translateX(${dir > 0 ? 56 : -56}px) scale(0.97)`;
+    nextEl.style.opacity = '0';
+    nextEl.style.filter = 'blur(5px)';
+    void nextEl.offsetWidth;
+
+    nextEl.style.transition = '';
+    nextEl.style.transform = '';
+    nextEl.style.opacity = '';
+    nextEl.style.filter = '';
+    nextEl.classList.add('active');
+
+    current = nextIdx;
+    updateHUD();
+  }
+
+  function nextSlide() { goToSlide(current + 1); }
+  function prevSlide() { goToSlide(current - 1); }
+
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !gridModal.classList.contains('open');
+    gridModal.classList.toggle('open', open);
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }
+
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add('open');
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (lightbox.classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); prevSlide();
+    } else if (e.key === 'g' || e.key === 'G') {
+      toggleGrid();
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    } else if (e.key === 'Escape' && gridModal.classList.contains('open')) {
+      toggleGrid(false);
+    }
+  });
+
+  // Touch swipe support
+  let touchX = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 45) dx < 0 ? nextSlide() : prevSlide();
+    touchX = null;
+  });
+
+  updateHUD();
+</script>
+</body>
+</html>

@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>ChessPasant — B.Tech C.S.E. Project Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin-left: 3.5cm;
+    margin-top: 2.5cm;
+    margin-right: 2.0cm;
+    margin-bottom: 2.4cm;
+    @bottom-center {
+      content: "Page " counter(page);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 10pt;
+      color: #334155;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      padding-bottom: 2mm;
+    }
+  }
+
+  @page :first {
+    margin-left: 2.5cm;
+    margin-right: 2.5cm;
+    margin-top: 2.2cm;
+    margin-bottom: 2.2cm;
+    @bottom-center { content: none; }
+  }
+
+  @media print {
+    *, *::before, *::after { box-sizing: border-box !important; }
+    html, body {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.75;
+    color: #0f172a;
+    background: transparent;
+    margin: 0;
+    padding: 0;
+    text-align: justify;
+  }
+
+  .page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  /* Title Page */
+  .title-page {
+    text-align: center;
+    line-height: 1.5;
+    width: 100%;
+    min-height: 25.3cm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    page-break-after: always;
+    break-after: page;
+  }
+  .title-project {
+    font-size: 26pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .title-tagline {
+    font-size: 13pt;
+    font-style: italic;
+    color: #334155;
+    max-width: 14.5cm;
+    margin: 0 auto 16px auto;
+  }
+  .title-sub {
+    font-size: 15pt;
+    font-weight: bold;
+    margin: 10px 0;
+    text-transform: uppercase;
+  }
+  .submitted-by {
+    font-size: 13.5pt;
+    font-style: italic;
+    font-weight: bold;
+    margin: 16px 0 8px 0;
+  }
+  .candidate-table {
+    margin: 0 auto 16px auto;
+    font-size: 13pt;
+    font-weight: bold;
+    border-collapse: collapse;
+  }
+  .candidate-table td {
+    padding: 4px 20px;
+    text-align: left;
+  }
+  .fulfillment {
+    font-size: 12.5pt;
+    font-style: italic;
+    margin: 14px 0 6px 0;
+  }
+  .degree-title {
+    font-size: 16pt;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+  }
+  .degree-dept {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 4px 0 16px 0;
+  }
+  .inst-logo {
+    display: block;
+    margin: 12px auto;
+    max-width: 165px;
+    height: auto;
+  }
+  .inst-name {
+    font-size: 14pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .inst-affil {
+    font-size: 11.5pt;
+    margin: 4px 0;
+  }
+  .dept-header {
+    font-size: 12.5pt;
+    font-weight: bold;
+    margin-top: 8px;
+  }
+  .month-year {
+    font-size: 12.5pt;
+    font-weight: bold;
+    margin-top: 16px;
+    letter-spacing: 0.6px;
+  }
+
+  /* Headings */
+  h1.chapter-title {
+    font-size: 18pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 6px;
+    margin: 0 0 18px 0;
+    text-align: left;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 14pt;
+    font-weight: bold;
+    margin: 20px 0 8px 0;
+    text-align: left;
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 12.5pt;
+    font-weight: bold;
+    margin: 14px 0 6px 0;
+    text-align: left;
+    color: #1e293b;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 12px 0;
+    text-indent: 0.8cm;
+  }
+  p.no-indent { text-indent: 0; }
+
+  ul, ol {
+    margin: 6px 0 14px 0;
+    padding-left: 1.0cm;
+  }
+  li { margin-bottom: 7px; }
+
+  /* Tables */
+  table.data-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+    margin: 10px 0 18px 0;
+    font-size: 9.8pt;
+    line-height: 1.42;
+    text-align: left;
+    break-inside: avoid;
+    overflow-wrap: break-word;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid #94a3b8;
+    padding: 7px 9px;
+    vertical-align: top;
+  }
+  table.data-table th {
+    background-color: #f1f5f9;
+    font-weight: bold;
+    color: #0f172a;
+  }
+  .table-caption {
+    font-size: 10.2pt;
+    font-weight: bold;
+    text-align: center;
+    margin: 12px 0 6px 0;
+    color: #1e293b;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Code & Pseudocode Blocks */
+  .code-block, .pseudo-block {
+    background-color: #f8fafc;
+    border: none;
+    border-left: 4px solid #0f172a;
+    padding: 12px 14px;
+    margin: 8px 0 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.48;
+    white-space: pre-wrap;
+    word-break: break-word;
+    text-align: left;
+    break-inside: avoid;
+  }
+  .pseudo-block {
+    border-left-color: #334155;
+    background-color: #fcfcfd;
+  }
+  .block-title {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 10.2pt;
+    font-weight: bold;
+    margin: 14px 0 4px 0;
+    color: #1e293b;
+    page-break-after: avoid;
+  }
+
+  /* Figures */
+  .figure-box {
+    text-align: center;
+    margin: 16px 0 20px 0;
+    break-inside: avoid;
+  }
+  .figure-box svg {
+    max-width: 100%;
+    height: auto;
+    background: #ffffff;
+  }
+  .figure-caption {
+    font-size: 10.2pt;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 7px;
+    color: #1e293b;
+  }
+
+  /* Signature Blocks */
+  .sig-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 75px;
+    text-align: center;
+    font-size: 11.5pt;
+  }
+  .sig-col {
+    width: 44%;
+    border-top: 1px solid #0f172a;
+    padding-top: 8px;
+  }
+
+  .toc-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dotted #cbd5e1;
+    padding: 2.5px 0;
+    font-size: 10.2pt;
+  }
+  .toc-indent { padding-left: 0.75cm; font-size: 9.6pt; }
+  .citation {
+    margin-bottom: 9px;
+    padding-left: 0.9cm;
+    text-indent: -0.9cm;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9.5pt;
+    background: #f1f5f9;
+    padding: 0 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== FRONT MATTER (PAGES 1–7) ==================== -->
+
+<!-- PAGE 1: TITLE PAGE -->
+<div class="title-page">
+  <div class="title-project">CHESSPASANT</div>
+  <div class="title-tagline">An Open-Source, Full-Stack Real-Time Competitive Chess &amp; Automated Tactical Analysis Platform</div>
+  <div class="title-sub">A Project Report</div>
+  <div class="submitted-by">Submitted by</div>
+  <table class="candidate-table">
+    <tr><td>YOGESH</td><td>Roll No.: 2400350100053</td></tr>
+    <tr><td>RATAN GUPTA</td><td>Roll No.: 2400350100036</td></tr>
+    <tr><td>SAURABH PANDEY</td><td>Roll No.: 2400350100041</td></tr>
+  </table>
+  <div class="fulfillment">In partial fulfillment for the award of the degree of</div>
+  <div class="degree-title">BACHELOR OF TECHNOLOGY</div>
+  <div style="font-size: 11.5pt; font-weight: bold; margin: 3px 0;">IN</div>
+  <div class="degree-dept">COMPUTER SCIENCE AND ENGINEERING</div>
+  <img src="synopsis_assets/bbdit_logo.png" alt="BBDIT Logo" class="inst-logo" />
+  <div style="font-size: 11.5pt; font-weight: bold; margin: 5px 0 3px 0;">At</div>
+  <div class="inst-name">Babu Banarsi Das Institute of Technology,<br />Ghaziabad</div>
+  <div class="inst-affil">Affiliated to Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow</div>
+  <div class="dept-header">Department of Computer Science and Engineering</div>
+  <div class="month-year">NOVEMBER 2026</div>
+</div>
+
+<!-- PAGE 2: CANDIDATE DECLARATION -->
+<div class="page-break">
+  <h1 class="chapter-title">Declaration</h1>
+  <p>
+    We hereby declare that the project work entitled <strong>&ldquo;ChessPasant: An Open-Source, Full-Stack Real-Time Competitive Chess &amp; Automated Tactical Analysis Platform&rdquo;</strong> submitted to <strong>Babu Banarsi Das Institute of Technology (BBDIT), Ghaziabad</strong>, affiliated to <strong>Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow</strong>, in partial fulfillment of the requirement for the award of the degree of <strong>Bachelor of Technology in Computer Science and Engineering</strong>, is an authentic record of our own original work carried out during the academic session 2026&ndash;2027.
+  </p>
+  <p>
+    The matter embodied in this project report has not been submitted elsewhere in part or in full for the award of any other degree, diploma, or academic distinction. All software architectures, algorithms, diagrams, code excerpts, and empirical test coverage metrics reported herein accurately reflect the implemented ChessPasant monorepo verified through automated test suites.
+  </p>
+  <p>
+    We further affirm that all external libraries, chess engines, databases, and open-source frameworks utilized during development have been duly cited in the References section of this report. Every security audit, concurrency test, and cross-platform layout verification reported in Chapter 5 was executed directly against the repository builds.
+  </p>
+  <br />
+  <table class="data-table" style="margin-top: 32px;">
+    <thead>
+      <tr><th>Candidate Name</th><th>University Roll No.</th><th>Signature</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>YOGESH</strong></td><td>2400350100053</td><td style="height: 44px;"></td></tr>
+      <tr><td><strong>RATAN GUPTA</strong></td><td>2400350100036</td><td style="height: 44px;"></td></tr>
+      <tr><td><strong>SAURABH PANDEY</strong></td><td>2400350100041</td><td style="height: 44px;"></td></tr>
+    </tbody>
+  </table>
+  <p class="no-indent" style="margin-top: 36px;">
+    <strong>Date:</strong> November 28, 2026<br />
+    <strong>Place:</strong> Ghaziabad, Uttar Pradesh
+  </p>
+</div>
+
+<!-- PAGE 3: CERTIFICATE -->
+<div class="page-break">
+  <h1 class="chapter-title">Certificate</h1>
+  <p>
+    This is to certify that the B.Tech Project Report entitled <strong>&ldquo;ChessPasant: An Open-Source, Full-Stack Real-Time Competitive Chess &amp; Automated Tactical Analysis Platform&rdquo;</strong> being submitted by <strong>Yogesh (Roll No. 2400350100053)</strong>, <strong>Ratan Gupta (Roll No. 2400350100036)</strong>, and <strong>Saurabh Pandey (Roll No. 2400350100041)</strong> in partial fulfillment of the requirements for the award of the degree of <strong>Bachelor of Technology in Computer Science and Engineering</strong> at <strong>Babu Banarsi Das Institute of Technology, Ghaziabad</strong> (affiliated to <strong>Dr. A.P.J. Abdul Kalam Technical University, Lucknow</strong>), is a bonafide record of original engineering work carried out under our supervision and guidance during the academic year 2026&ndash;2027.
+  </p>
+  <p>
+    The candidates have designed, implemented, and empirically validated a complete multi-tier competitive chess ecosystem encompassing a concurrent Go application server, a pure-Go FIDE rules engine, WebSocket room synchronization, Stockfish 19 UCI post-game review, a SvelteKit web/desktop client, and a Flutter native cross-platform application.
+  </p>
+  <p>
+    Furthermore, the candidates conducted comprehensive automated testing across all three technology stacks, verifying Perft move-generation correctness, security resilience, and cross-platform UI stability. To the best of our knowledge, the methodology, source code, and verification outcomes documented in this report are authentic and fulfill the academic standards prescribed by the university.
+  </p>
+  <table class="data-table" style="margin-top: 14px;">
+    <tbody>
+      <tr><td><strong>Project Title</strong></td><td>ChessPasant — Full-Stack Real-Time Chess &amp; Analysis Platform</td></tr>
+      <tr><td><strong>Academic Session</strong></td><td>2026&ndash;2027 (B.Tech Final Year Project, CSE)</td></tr>
+      <tr><td><strong>Evaluation Status</strong></td><td>Approved for Final Submission &amp; Viva-Voce Examination</td></tr>
+    </tbody>
+  </table>
+  <div class="sig-row" style="margin-top: 140px;">
+    <div class="sig-col">
+      <strong>Project Guide / Supervisor</strong><br />
+      Department of Computer Science &amp; Engineering<br />
+      BBDIT, Ghaziabad
+    </div>
+    <div class="sig-col">
+      <strong>Head of Department (CSE)</strong><br />
+      Department of Computer Science &amp; Engineering<br />
+      BBDIT, Ghaziabad
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: ACKNOWLEDGEMENT -->
+<div class="page-break">
+  <h1 class="chapter-title">Acknowledgement</h1>
+  <p>
+    The successful completion of a multi-platform systems engineering project of this magnitude is never the result of isolated effort. We take this opportunity to express our deepest gratitude to everyone who guided, critiqued, and supported us throughout the conceptualization, implementation, and verification of <strong>ChessPasant</strong>.
+  </p>
+  <p>
+    First and foremost, we express our sincere indebtedness to our <strong>Project Guide</strong> and the <strong>Head of Department, Computer Science and Engineering</strong> at Babu Banarsi Das Institute of Technology (BBDIT), Ghaziabad, for their continuous technical mentorship, structured milestone reviews, and encouragement to pursue production-grade engineering standards rather than simplified prototypes.
+  </p>
+  <p>
+    We are equally thankful to the faculty members and laboratory staff of the Department of Computer Science and Engineering for providing high-availability workstations, Linux build environments, and collaborative review sessions that helped us uncover and resolve subtle concurrency, security, and cross-platform layout defects.
+  </p>
+  <p>
+    We extend our appreciation to the global open-source software communities behind the <strong>Go programming language</strong>, <strong>Stockfish</strong>, <strong>SvelteKit</strong>, <strong>Flutter</strong>, <strong>Tauri</strong>, <strong>MongoDB</strong>, and <strong>Redis</strong>. Their clean documentation, open specifications, and battle-tested tooling made it possible to construct an unrestricted, transparent chess platform.
+  </p>
+  <p>
+    Finally, we thank our families and peers for their unwavering patience, encouragement, and beta-testing feedback during late-night debugging and stress-testing cycles.
+  </p>
+  <br />
+  <p class="no-indent" style="margin-top: 40px; text-align: right;">
+    <strong>Yogesh</strong> (2400350100053)<br />
+    <strong>Ratan Gupta</strong> (2400350100036)<br />
+    <strong>Saurabh Pandey</strong> (2400350100041)
+  </p>
+</div>
+
+<!-- PAGE 5: ABSTRACT -->
+<div class="page-break">
+  <h1 class="chapter-title">Abstract</h1>
+  <p>
+    Competitive online chess platforms operate at the intersection of combinatorial game theory, ultra-low-latency network synchronization, and high-throughput engine analytics. Modern players expect sub-50&nbsp;ms board responsiveness during Bullet and Blitz time controls alongside deep post-game tactical feedback. However, existing commercial ecosystems routinely lock Computer Accuracy Percentage System (CAPS) reviews behind recurring subscription paywalls, while naive client-trusted architectures expose multiplayer matches to illegal move injection, clock-freezing exploits, and desynchronized endgame states.
+  </p>
+  <p>
+    <strong>ChessPasant</strong> resolves these challenges through an open-source, polyglot monorepo engineered around a <strong>Strict Server Authority</strong> architectural paradigm. At its core, a high-concurrency <strong>Go 1.24</strong> backend implements a native pure-Go FIDE rules engine, thread-safe in-memory game rooms guarded by <code>sync.RWMutex</code>, monotonic server-side clock deduction with 100&nbsp;ms jitter compensation, and full-duplex <strong>RFC 6455 WebSockets</strong> scaled via Redis Pub/Sub and single-use authentication tickets. Post-game tactical analysis is powered by a hybrid <strong>Stockfish 19 Universal Chess Interface (UCI)</strong> pipeline supporting both a pooled local sub-process worker pool and an authenticated remote HTTP engine microservice (<code>cmd/engine-service</code>), with graceful degradation to a deterministic 2-ply pure-Go minimax fallback evaluator. Raw centipawn evaluations are transformed via logistic win-probability curves into per-move classifications (<em>Brilliant, Best, Inaccuracy, Mistake, Blunder</em>), CAPS accuracy scores, and estimated performance ratings.
+  </p>
+  <p>
+    On the client tier, ChessPasant delivers both a reactive <strong>SvelteKit 2 / Svelte 5</strong> static SPA (with Tauri v2 desktop packaging and WebAssembly Stockfish sparring) and an Ahead-of-Time compiled <strong>Flutter 3 / Dart 3</strong> native cross-platform application built around a distraction-free <em>Studio Noir</em> monochrome aesthetic. Multi-factor 6-digit OTP email registration, rotating JWT access/refresh tokens with Redis revocation, trusted-proxy IP rate limiting, magic-byte avatar validation, and external Chess.com/Lichess profile synchronization complete the platform.
+  </p>
+  <p>
+    Automated verification suites demonstrate <strong>76.0%</strong> overall statement coverage on the Go backend (with core domain packages achieving 87.5%&ndash;98.0%), <strong>65.9%</strong> statement coverage across the Web <code>src/lib</code> modules (36/36 Vitest tests passing, 0 <code>svelte-check</code> errors), and <strong>62.8%</strong> line coverage on the Flutter native app (28/28 tests passing, 0 analyzer issues), directly uncovering and fixing real security, persistence, and UI layout defects prior to release.
+  </p>
+  <p class="no-indent" style="margin-top: 20px;">
+    <strong>Keywords:</strong> <em>Real-Time Multiplayer Chess, Strict Server Authority, Go Concurrency, RFC 6455 WebSockets, Stockfish 19 UCI, CAPS Accuracy Scoring, SvelteKit 5, Flutter 3, MongoDB, Redis.</em>
+  </p>
+</div>
+
+<!-- PAGE 6: TABLE OF CONTENTS -->
+<div class="page-break">
+  <h1 class="chapter-title">Table of Contents</h1>
+  <div class="toc-row"><span><strong>Front Matter</strong> (Declaration, Certificate, Acknowledgement, Abstract, Lists)</span><span>1&ndash;7</span></div>
+  <div class="toc-row"><span><strong>Chapter 1: Introduction</strong></span><span>8</span></div>
+  <div class="toc-row toc-indent"><span>1.1 Background and Motivation</span><span>8</span></div>
+  <div class="toc-row toc-indent"><span>1.2 Problem Statement &amp; Limitations of Existing Systems</span><span>9</span></div>
+  <div class="toc-row toc-indent"><span>1.3 Proposed System, Objectives &amp; Scope</span><span>9</span></div>
+  <div class="toc-row toc-indent"><span>1.4 Polyglot Technology Stack &amp; Report Organization</span><span>10</span></div>
+  <div class="toc-row"><span><strong>Chapter 2: Literature Survey &amp; Feasibility Study</strong></span><span>11</span></div>
+  <div class="toc-row toc-indent"><span>2.1 Comparative Analysis of Existing Chess Platforms</span><span>11</span></div>
+  <div class="toc-row toc-indent"><span>2.2 Theoretical Foundations (FIDE, Elo, CAPS, RFC 6455)</span><span>11</span></div>
+  <div class="toc-row toc-indent"><span>2.3 Feasibility Analysis (Technical, Operational, Economic, Security)</span><span>12</span></div>
+  <div class="toc-row"><span><strong>Chapter 3: System Requirements &amp; Architectural Design</strong></span><span>13</span></div>
+  <div class="toc-row toc-indent"><span>3.1 Software &amp; Hardware Requirements Specification (SRS)</span><span>13</span></div>
+  <div class="toc-row toc-indent"><span>3.2 Multi-Tier System Architecture &amp; Strict Server Authority</span><span>14</span></div>
+  <div class="toc-row toc-indent"><span>3.3 Data Flow Diagrams (Level-1 DFD)</span><span>15</span></div>
+  <div class="toc-row toc-indent"><span>3.4 Database Schema &amp; Persistence Design (MongoDB &amp; Redis)</span><span>15</span></div>
+  <div class="toc-row toc-indent"><span>3.5 REST API &amp; WebSocket Protocol Matrix</span><span>16</span></div>
+  <div class="toc-row"><span><strong>Chapter 4: Core Algorithms, Implementation &amp; Code Walkthrough</strong></span><span>17</span></div>
+  <div class="toc-row toc-indent"><span>4.1 Pure Go FIDE Chess Rules Engine (<code>internal/chess</code>)</span><span>17</span></div>
+  <div class="toc-row toc-indent"><span>4.2 Matchmaking Engine &amp; Elo Rating System (<code>matchmaking</code>, <code>rating</code>)</span><span>18</span></div>
+  <div class="toc-row toc-indent"><span>4.3 Authoritative Game Lifecycle &amp; Clock Daemon (<code>internal/game</code>)</span><span>19</span></div>
+  <div class="toc-row toc-indent"><span>4.4 Concurrent WebSocket Hub &amp; Redis Pub/Sub (<code>internal/websocket</code>)</span><span>20</span></div>
+  <div class="toc-row toc-indent"><span>4.5 Hybrid Stockfish 19 UCI Pool &amp; CAPS Review (<code>engine</code>, <code>review</code>)</span><span>21</span></div>
+  <div class="toc-row toc-indent"><span>4.6 Security, OTP Auth, Mailer, Storage &amp; Rate Limiting</span><span>22</span></div>
+  <div class="toc-row toc-indent"><span>4.7 Cross-Platform Clients, UI/UX &amp; Social/Puzzle Systems</span><span>24&ndash;30</span></div>
+  <div class="toc-row"><span><strong>Chapter 5: Testing, Coverage Audit &amp; Verification</strong></span><span>31</span></div>
+  <div class="toc-row toc-indent"><span>5.1 Multi-Stack Testing Strategy &amp; Perft Correctness</span><span>31</span></div>
+  <div class="toc-row toc-indent"><span>5.2 Quantitative Coverage Audit Across Go, Web &amp; Flutter</span><span>32&ndash;33</span></div>
+  <div class="toc-row toc-indent"><span>5.3&ndash;5.4 Test Cases, Remediated Defects &amp; Harnesses</span><span>33&ndash;34</span></div>
+  <div class="toc-row"><span><strong>Chapter 6: Operations, CI/CD, 3-Server LB &amp; Scalability</strong></span><span>35</span></div>
+  <div class="toc-row toc-indent"><span>6.1 Universal Lifecycle Orchestrator (<code>./script.sh</code>)</span><span>35</span></div>
+  <div class="toc-row toc-indent"><span>6.2&ndash;6.3 Production Secrets, Observability &amp; Engine CLI</span><span>35</span></div>
+  <div class="toc-row toc-indent"><span>6.4 CI/CD Automation (<code>.github/workflows/</code>)</span><span>36</span></div>
+  <div class="toc-row toc-indent"><span>6.5 Three-Server Deployment, Load Balancer &amp; Scalability</span><span>36</span></div>
+  <div class="toc-row"><span><strong>Chapter 7: Conclusion &amp; Future Scope</strong></span><span>37</span></div>
+  <div class="toc-row toc-indent"><span>7.1 Conclusion &amp; Engineering Achievements</span><span>37</span></div>
+  <div class="toc-row toc-indent"><span>7.2 Architectural Trade-Offs &amp; Lessons Learned</span><span>37</span></div>
+  <div class="toc-row toc-indent"><span>7.3 Future Scope &amp; Platform Roadmap</span><span>37</span></div>
+  <div class="toc-row"><span><strong>References &amp; Appendices A &amp; B</strong></span><span>38&ndash;41</span></div>
+</div>
+
+<!-- PAGE 7: LIST OF FIGURES, TABLES & ABBREVIATIONS -->
+<div class="page-break">
+  <h1 class="chapter-title">List of Figures, Tables &amp; Abbreviations</h1>
+  <h2>List of Figures</h2>
+  <div class="toc-row"><span><strong>Figure 3.1:</strong> High-Level Polyglot Multi-Tier System Architecture</span><span>14</span></div>
+  <div class="toc-row"><span><strong>Figure 3.2:</strong> Strict Server Authority Move Validation &amp; Clock Sequence</span><span>14</span></div>
+  <div class="toc-row"><span><strong>Figure 3.3:</strong> Level-1 Data Flow Diagram (DFD) of ChessPasant Core</span><span>15</span></div>
+  <div class="toc-row"><span><strong>Figure 3.4:</strong> MongoDB Persistent Collections &amp; Redis Ephemeral Keyspace</span><span>15</span></div>
+  <div class="toc-row"><span><strong>Figure 4.1:</strong> Authoritative Game Lifecycle &amp; Finalization State Machine</span><span>19</span></div>
+  <div class="toc-row"><span><strong>Figure 4.2:</strong> Hybrid Stockfish 19 UCI Engine &amp; CAPS Review Pipeline</span><span>21</span></div>
+  <div class="toc-row"><span><strong>Figure 4.3:</strong> Multi-Factor OTP Registration &amp; Token Rotation Flow</span><span>22</span></div>
+  <div class="toc-row"><span><strong>Figure 4.4:</strong> Flutter <em>Studio Noir</em> 5-Tab Navigation Architecture</span><span>24</span></div>
+  <div class="toc-row"><span><strong>Figure 4.5&ndash;4.10:</strong> Live UI Screenshots (Web, Mobile Web, Downloads, Flutter Native Mobile)</span><span>26&ndash;29</span></div>
+  <div class="toc-row"><span><strong>Figure 5.1 / 6.1:</strong> Test Coverage &amp; 3-Server Load Balancer Topology</span><span>32, 36</span></div>
+
+  <h2>List of Tables</h2>
+  <div class="toc-row"><span><strong>Table 1.1 / 1.2:</strong> Tech Stack &amp; Workflow Subsystem Mapping</span><span>9&ndash;10</span></div>
+  <div class="toc-row"><span><strong>Table 2.1:</strong> Comparative Feature Matrix of Chess Platforms</span><span>11</span></div>
+  <div class="toc-row"><span><strong>Table 3.1 / 3.2 / 3.3 / 3.4:</strong> Environment, DB, API &amp; Threat Model</span><span>13&ndash;16</span></div>
+  <div class="toc-row"><span><strong>Table 4.1 / 4.2:</strong> Time-Control Rating Constants &amp; Tactical Motifs</span><span>18, 22</span></div>
+  <div class="toc-row"><span><strong>Table 5.0&ndash;5.3:</strong> Perft, Go/Flutter/Web Coverage &amp; Test Cases</span><span>31&ndash;33</span></div>
+  <div class="toc-row"><span><strong>Table 6.1 / B.1:</strong> Verified Lifecycle Commands &amp; Environment Keys</span><span>35, 41</span></div>
+
+  <h2>List of Abbreviations</h2>
+  <table class="data-table">
+    <tbody>
+      <tr><td><strong>AOT / WASM</strong></td><td>Ahead-of-Time Compilation / WebAssembly</td><td><strong>JWT / JTI</strong></td><td>JSON Web Token / JWT Unique Identifier</td></tr>
+      <tr><td><strong>CAPS</strong></td><td>Computer Accuracy Percentage System</td><td><strong>NNUE</strong></td><td>Efficiently Updatable Neural Network</td></tr>
+      <tr><td><strong>DFD / SRS</strong></td><td>Data Flow Diagram / Software Requirements Spec</td><td><strong>OTP / SMTP</strong></td><td>One-Time Password / Simple Mail Transfer Protocol</td></tr>
+      <tr><td><strong>FIDE</strong></td><td>F&eacute;d&eacute;ration Internationale des &Eacute;checs</td><td><strong>SAN / UCI</strong></td><td>Standard Algebraic Notation / Universal Chess Interface</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== CHAPTER 1: INTRODUCTION ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 1: Introduction</h1>
+
+  <h2>1.1 Background and Motivation</h2>
+  <p>
+    The game of chess has occupied a foundational position in computer science research since the pioneering papers of Claude Shannon and Alan Turing in the mid-twentieth century. From early minimax search trees and alpha-beta pruning heuristics to modern Efficiently Updatable Neural Network (NNUE) evaluation engines such as Stockfish 19, chess has continuously catalyzed breakthroughs in combinatorial search, bitboard optimization, and real-time distributed systems.
+  </p>
+  <p>
+    Over the past decade, competitive chess has experienced unprecedented global adoption across web browsers, desktop workstations, and mobile devices. Consequently, online chess platforms have evolved from simple turn-based correspondence boards into complex real-time distributed applications. Supporting rapid time controls such as Bullet (1+0) and Blitz (3+0 or 3+2) demands sub-50&nbsp;ms visual feedback on the client while maintaining millisecond-accurate server clocks, strict F&eacute;d&eacute;ration Internationale des &Eacute;checs (FIDE) legality enforcement, and resilient reconnection handling under unstable mobile networks.
+  </p>
+  <p>
+    Simultaneously, automated post-game analysis has become indispensable for chess improvement. Players rely on move-by-move centipawn loss breakdowns, tactical blunder identification, and overall Computer Accuracy Percentage System (CAPS) scores to diagnose weaknesses in opening preparation, middlegame tactics, and endgame technique. Providing these capabilities openly, securely, and across every major desktop and mobile operating system served as the primary motivation behind engineering <strong>ChessPasant</strong>.
+  </p>
+
+  <h2>1.2 Problem Statement &amp; Limitations of Existing Systems</h2>
+  <p>
+    An architectural audit of prevailing commercial and open-source chess platforms reveals four recurring structural limitations that hinder accessibility, portability, and architectural transparency:
+  </p>
+  <ul>
+    <li><strong>Subscription Paywalls on Essential Analytics:</strong> Leading proprietary portals restrict unlimited post-game engine reviews, CAPS accuracy percentages, and deep tactical feedback behind recurring paid memberships, depriving students and amateur players of unrestricted learning tools.</li>
+    <li><strong>Heavy Monolithic Server Coupling:</strong> Several legacy open-source chess stacks couple server-side rendering, heavyweight JVM/actor runtimes, and platform-specific mobile codebases, making single-node self-hosting and rapid multiplatform feature parity difficult.</li>
+    <li><strong>Client-Trust Vulnerabilities:</strong> Improvised multiplayer implementations validate moves or decrement countdown timers on the client side, exposing games to illegal move injection, clock-freezing cheats, and inconsistent game termination states.</li>
+    <li><strong>Fragmented Cross-Platform User Experience:</strong> Many platforms ship disparate web, desktop, and mobile interfaces with inconsistent board ergonomics, offline capabilities, and external rating visibility.</li>
+  </ul>
+
+  <h2>1.3 Proposed System, Objectives &amp; Scope</h2>
+  <p>
+    <strong>ChessPasant</strong> is an open-source, polyglot monorepo engineered to overcome these limitations through a <strong>Strict Server Authority</strong> architecture paired with zero-paywall hybrid Stockfish 19 analysis and a unified monochrome <em>Studio Noir</em> user experience. The primary engineering objectives are:
+  </p>
+  <ol>
+    <li><strong>Deterministic Pure-Go Rule Enforcement:</strong> Implement complete FIDE chess rules directly in Go (<code>internal/chess</code>) without spawning external engine processes for move legality checks, guaranteeing sub-millisecond validation and immunity to client tampering.</li>
+    <li><strong>Authoritative Real-Time Synchronization:</strong> Maintain thread-safe in-memory game rooms guarded by <code>sync.RWMutex</code>, monotonic server-side elapsed clock deduction with 100&nbsp;ms lag compensation, and full-duplex RFC 6455 WebSockets backed by Redis Pub/Sub.</li>
+    <li><strong>Unrestricted Hybrid Stockfish 19 Analysis:</strong> Support pooled local Stockfish 19 UCI workers, an authenticated remote HTTP engine microservice (<code>cmd/engine-service</code>), an in-browser WebAssembly Stockfish engine, and a deterministic 2-ply pure-Go fallback evaluator.</li>
+    <li><strong>True Cross-Platform Reach:</strong> Deliver a SvelteKit 2 / Svelte 5 web and Tauri v2 desktop client alongside a Flutter 3 / Dart 3 native application sharing consistent REST and WebSocket contracts.</li>
+    <li><strong>Rigorous Automated Verification:</strong> Audit every subsystem through automated unit, Perft, mock-database, mock-network, and widget test suites while tracking exact code coverage metrics.</li>
+  </ol>
+
+  <h3>System Scope</h3>
+  <p>
+    The implemented system encompasses multi-factor 6-digit OTP email registration, JWT access/refresh token rotation with Redis revocation, real-time matchmaking across Bullet, Blitz, Rapid, and Classical pools, friend management and direct player challenges, spectator-safe live game rooms, Daily/Weekly/Random tactical puzzles with Elo progression, external Chess.com and Lichess stats synchronization, and offline Pass &amp; Play and Bot sparring with persistent local archiving.
+  </p>
+
+  <h2>1.4 Polyglot Technology Stack &amp; Report Organization</h2>
+  <div class="table-caption">Table 1.1: ChessPasant Multi-Stack Technology Summary</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Architectural Tier</th><th>Technology &amp; Version</th><th>Primary Responsibilities</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Backend Core</strong></td><td>Go 1.24 (<code>net/http</code>, Gorilla WS)</td><td>Pure-Go FIDE rules, HTTP REST router, WebSocket hub, JWT/bcrypt auth, Prometheus metrics</td></tr>
+      <tr><td><strong>Engine Service</strong></td><td>Go + Stockfish 19 UCI</td><td>Pooled UCI child processes, remote <code>/evaluate</code>, <code>/bot-move</code>, <code>/review</code>, 2-ply fallback</td></tr>
+      <tr><td><strong>Databases &amp; Cache</strong></td><td>MongoDB &amp; Redis</td><td>Persistent user/game/rating/puzzle/friend collections; ephemeral queues, OTPs, WS tickets, Pub/Sub</td></tr>
+      <tr><td><strong>Web &amp; Desktop UI</strong></td><td>SvelteKit 2, Svelte 5, TS 5, Tauri v2</td><td>Static SPA, Tailwind CSS, <code>chess.js</code> optimistic moves, Stockfish WASM, native desktop builds</td></tr>
+      <tr><td><strong>Native Mobile/Desktop</strong></td><td>Flutter 3 &amp; Dart 3</td><td>Linux, Android, Windows, macOS, iOS client; <code>dio</code>, <code>web_socket_channel</code>, <code>SharedPreferences</code></td></tr>
+      <tr><td><strong>Testing &amp; QA</strong></td><td>Go <code>testing</code>, Vitest, Flutter Test</td><td><code>mtest</code>, Perft, local TCP/SMTP/S3 mocks, V8 coverage, LCOV widget/screen coverage</td></tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>Organization of the Report:</strong> Chapter 2 surveys existing platforms, theoretical chess mathematics, and system feasibility. Chapter 3 details software requirements, multi-tier architecture, DFDs, database schemas, and protocol matrices. Chapter 4 presents core algorithms, curated code snippets, and pseudocode across all subsystems. Chapter 5 documents our multi-stack testing audit, coverage metrics, and remediated defects. Chapter 6 covers operations and observability, and Chapter 7 concludes with future scope.
+  </p>
+
+  <h2>1.5 Target User Personas &amp; Core Use Cases</h2>
+  <p>
+    ChessPasant serves four primary user personas across web, desktop, and mobile environments:
+  </p>
+  <ul>
+    <li><strong>Competitive Online Players:</strong> Seek instant Bullet, Blitz, Rapid, and Classical pairings, lag-compensated clocks, transparent Elo progression, and reliable disconnect handling.</li>
+    <li><strong>Self-Improving Students &amp; Club Analysts:</strong> Utilize unlimited post-game CAPS accuracy reviews, move-classification badges (<em>Brilliant, Mistake, Blunder</em>), interactive tactical puzzles, and external Chess.com/Lichess rating comparisons.</li>
+    <li><strong>Offline &amp; Casual Sparring Users:</strong> Play local Pass &amp; Play matches on a shared tablet/phone or challenge calibrated Stockfish bots with persistent offline match archiving via <code>GameArchive</code>.</li>
+    <li><strong>System Administrators &amp; DevOps Engineers:</strong> Operate self-hosted instances using <code>./script.sh</code>, monitor Prometheus <code>/metrics</code> endpoints, inspect structured JSON logs, and enforce production secret hygiene.</li>
+  </ul>
+
+  <div class="table-caption">Table 1.2: Primary Platform Workflows &amp; Subsystem Mapping</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>User Workflow</th><th>Client Interface</th><th>Server Subsystem(s)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Live Matchmaking</strong></td><td>Online Tab / Play Route</td><td><code>matchmaking</code>, <code>game</code>, <code>websocket</code>, <code>rating</code></td></tr>
+      <tr><td><strong>Post-Game Review</strong></td><td>Analysis Tab / PGN Viewer</td><td><code>review</code>, <code>engine</code>, <code>openings</code>, <code>cmd/engine-service</code></td></tr>
+      <tr><td><strong>Tactical Training</strong></td><td>Puzzles Tab / Daily Pack</td><td><code>puzzle</code>, <code>rating</code>, <code>chess</code></td></tr>
+      <tr><td><strong>Social &amp; Profile Sync</strong></td><td>Profile Tab / Friends Modal</td><td><code>user</code>, <code>friend</code>, <code>external</code>, <code>storage</code>, <code>email</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== CHAPTER 2: LITERATURE SURVEY & FEASIBILITY ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 2: Literature Survey &amp; Feasibility Study</h1>
+
+  <h2>2.1 Comparative Analysis of Existing Chess Platforms</h2>
+  <p>
+    A structured literature and platform review was conducted prior to architectural design to benchmark ChessPasant against industry-leading commercial and open-source chess ecosystems. Table 2.1 summarizes the architectural and functional trade-offs observed across Chess.com, Lichess.org, and ChessPasant.
+  </p>
+  <div class="table-caption">Table 2.1: Comparative Feature &amp; Architectural Matrix of Chess Platforms</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Evaluation Dimension</th><th>Chess.com</th><th>Lichess.org</th><th>ChessPasant (Proposed)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Licensing &amp; Openness</strong></td><td>Closed-source proprietary</td><td>Open-source (AGPLv3)</td><td>Open-source polyglot monorepo</td></tr>
+      <tr><td><strong>Post-Game CAPS Review</strong></td><td>Paywalled (restricted daily free tier)</td><td>Free (cloud depth-capped)</td><td>Free unlimited (Local UCI, Remote &amp; WASM)</td></tr>
+      <tr><td><strong>Backend Runtime</strong></td><td>PHP / Node.js / C++ services</td><td>Scala / JVM + Rust (Fishnet)</td><td>Single-binary Go 1.24 + Stockfish 19</td></tr>
+      <tr><td><strong>Client Architecture</strong></td><td>Separate Web, iOS, Android repos</td><td>Web + separate Flutter mobile repo</td><td>Unified SvelteKit/Tauri + Flutter 3 client</td></tr>
+      <tr><td><strong>External Stat Aggregation</strong></td><td>Isolated to Chess.com</td><td>Isolated to Lichess</td><td>Unified Chess.com &amp; Lichess profile sync</td></tr>
+      <tr><td><strong>Deployment Footprint</strong></td><td>Multi-cluster cloud infrastructure</td><td>High-RAM JVM + distributed workers</td><td>Lightweight Docker Compose / single VPS</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.1.1 Deep-Dive: ChessPasant vs. Chess.com</h3>
+  <p>
+    Chess.com represents the industry benchmark for consumer polish and CAPS accuracy reporting, yet its closed-source ecosystem gates unlimited post-game engine reviews, multi-move coach explanations, and deep analytical lines behind paid Diamond/Platinum subscriptions. ChessPasant directly mirrors the pedagogical value of CAPS win-probability loss and tactical motif classification (<em>brilliant sacrifices, knight forks, hanging blunders</em>) while delivering it completely free via pooled Stockfish 19 UCI workers and client-side WebAssembly. Furthermore, ChessPasant avoids heavy client-side ad-tech telemetry, maintaining a focused, distraction-free workspace.
+  </p>
+
+  <h3>2.1.2 Deep-Dive: ChessPasant vs. Lichess.org</h3>
+  <p>
+    Lichess.org sets the gold standard for open-source chess infrastructure, powered by Scala/Play on the JVM and a distributed Fishnet worker crowd-sourcing network. While highly scalable for millions of daily games, Lichess&rsquo;s JVM memory footprint and distributed Scala actor complexity create a steep operational barrier for self-hosting or academic experimentation. ChessPasant replaces the heavyweight JVM tier with a single statically linked <strong>Go 1.24</strong> binary (zero external runtime dependencies) paired with an optionally separable <code>cmd/engine-service</code> Stockfish node, while uniquely aggregating external Chess.com and Lichess ratings into a single player profile.
+  </p>
+
+  <h2>2.2 Theoretical Foundations</h2>
+  <h3>2.2.1 Combinatorial Board Representation &amp; FIDE Legal Validation</h3>
+  <p>
+    Computer chess engines typically choose between 8&times;8 mailbox arrays, 0x88 offset boards, and 64-bit bitboards. While search engines like Stockfish rely on magic bitboards to evaluate millions of nodes per second, an authoritative web game server validates only one move per incoming WebSocket frame. ChessPasant adopts a clean, cache-friendly 64-square mailbox structure paired with compact state metadata (castling rights bitmask, en-passant square, halfmove clock, fullmove counter, and Zobrist-style position hashing for threefold repetition). Every candidate move is tested by applying it to a copy of the position and verifying via <code>IsSquareAttacked</code> that the moving side&rsquo;s king is not left in check.
+  </p>
+
+  <h3>2.2.2 Elo &amp; Glicko Rating Mathematics</h3>
+  <p>
+    Skill estimation in competitive chess relies on probabilistic paired-comparison models. Under Arpad Elo&rsquo;s logistic formulation, if Player A has rating <em>R<sub>A</sub></em> and Player B has rating <em>R<sub>B</sub></em>, the expected match score for Player A is computed via the base-10 logistic curve, and ratings update proportionally to outcome surprise:
+  </p>
+  <p class="no-indent" style="text-align: center; font-style: italic; margin: 12px 0;">
+    E<sub>A</sub> = 1 / (1 + 10<sup>(R<sub>B</sub> &minus; R<sub>A</sub>) / 400</sup>), &nbsp;&nbsp;&nbsp; R'<sub>A</sub> = max(400, R<sub>A</sub> + K &middot; (S<sub>A</sub> &minus; E<sub>A</sub>))
+  </p>
+  <p>
+    ChessPasant maintains independent ratings across five categories (Bullet, Blitz, Rapid, Classical, and Puzzles), enforcing a strict floor of 400 ELO and applying dynamic K-factors based on games played so provisional accounts converge rapidly without destabilizing established players.
+  </p>
+
+  <h3>2.2.3 Logistic Win-Probability &amp; CAPS Accuracy Scoring</h3>
+  <p>
+    Raw centipawn (cp) differences are non-linear with respect to practical winning chances: losing 150&nbsp;cp from an equal position (0.0 &rarr; &minus;1.5) is often decisive, whereas losing 150&nbsp;cp when already ahead by +9.0 (+9.0 &rarr; +7.5) rarely alters the game outcome. ChessPasant therefore transforms centipawn scores into expected winning probability <em>W(cp) &isin; [0, 100]</em> using a calibrated sigmoid curve before computing per-move accuracy and classifying moves into <em>Brilliant, Great, Best, Good, Inaccuracy, Mistake,</em> and <em>Blunder</em>.
+  </p>
+
+  <h3>2.2.4 Full-Duplex WebSockets (RFC 6455) &amp; Horizontal Pub/Sub</h3>
+  <p>
+    Unlike half-duplex HTTP/1.1 polling, RFC 6455 WebSockets upgrade a TCP socket once and support lightweight binary/text framing in both directions simultaneously. To prevent horizontal scaling bottlenecks when multiple Go server replicas run behind a load balancer, ChessPasant pairs local room maps with Redis Pub/Sub channels (<code>game:events:&lt;gameId&gt;</code>) so moves committed on one instance fan out to spectators or players connected to peer instances.
+  </p>
+
+  <h2>2.3 Feasibility Study</h2>
+  <ul>
+    <li><strong>Technical Feasibility:</strong> Go&rsquo;s M:N goroutine scheduler handles tens of thousands of concurrent WebSocket pumps with minimal memory overhead (~4&nbsp;KB initial stack per goroutine). Flutter 3 compiles directly to ARM64/x86_64 machine code, and SvelteKit 2 compiles to zero-runtime-overhead DOM updates.</li>
+    <li><strong>Operational Feasibility:</strong> A single POSIX lifecycle script (<code>./script.sh</code>) orchestrates dependency setup, Docker MongoDB/Redis bootstrapping, static typechecking, unit tests, and native packaging, enabling any developer to run the full stack reproducibly.</li>
+    <li><strong>Economic Feasibility:</strong> By utilizing permissive open-source infrastructure (Go, MongoDB, Redis, Stockfish 19, SvelteKit, Flutter) and offloading casual bot sparring to client-side WebAssembly when desired, hosting costs remain within entry-level cloud VPS budgets.</li>
+    <li><strong>Security Feasibility:</strong> Short-lived single-use WebSocket tickets eliminate JWT exposure in URL query logs, while bcrypt password hashing, rotating refresh tokens with Redis JTI revocation, HTML-escaped OTP emails, and trusted-proxy CIDR validation establish defense in depth.</li>
+  </ul>
+</div>
+
+<!-- ==================== CHAPTER 3: SYSTEM REQUIREMENTS & ARCHITECTURE ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 3: System Requirements &amp; Architectural Design</h1>
+
+  <h2>3.1 Software &amp; Hardware Requirements Specification (SRS)</h2>
+  <h3>Functional Requirements</h3>
+  <ol>
+    <li><strong>FR-1 Multi-Factor User Onboarding:</strong> Users shall register via email OTP verification (6-digit code with expiry and attempt limits), authenticate via bcrypt + JWT pairs, refresh sessions securely, upload validated avatars (PNG/JPEG/GIF/WebP), and link external Chess.com/Lichess usernames.</li>
+    <li><strong>FR-2 Matchmaking &amp; Direct Challenges:</strong> Users shall enter time-control matchmaking queues (Bullet, Blitz, Rapid, Classical) or issue rated/unrated friend challenges with White/Black/Random color preferences.</li>
+    <li><strong>FR-3 Authoritative Live Gameplay:</strong> The server shall validate every move against FIDE rules, maintain lag-compensated clocks, broadcast state over WebSockets, support draw offers/declines/claims (50-move, threefold), resignations, and read-only spectators.</li>
+    <li><strong>FR-4 Engine Analysis &amp; Puzzles:</strong> The system shall evaluate arbitrary FENs, generate bot moves across difficulty levels, compute full CAPS game reviews from PGNs, and serve Daily, Weekly, and Random tactical puzzles with hints and Elo updates.</li>
+    <li><strong>FR-5 Offline Multiplatform Play:</strong> Both Web and Flutter clients shall support offline Pass &amp; Play, AI Bot sparring, and persistent local match archiving.</li>
+  </ol>
+
+  <h3>Non-Functional Requirements &amp; Runtime Environment</h3>
+  <ul>
+    <li><strong>NFR-1 Thread Safety &amp; Race Freedom:</strong> Shared game room maps and clock states must be synchronized via <code>sync.RWMutex</code> and verified under concurrent access.</li>
+    <li><strong>NFR-2 Fault Tolerance:</strong> Engine timeouts or missing Stockfish binaries must degrade seamlessly to pure-Go 2-ply minimax evaluation without crashing HTTP handlers.</li>
+    <li><strong>NFR-3 Security &amp; Auditability:</strong> All admin endpoints, WS upgrades, and proxy headers must enforce strict secret, origin, and CIDR validation.</li>
+  </ul>
+
+  <div class="table-caption">Table 3.1: Minimum Hardware &amp; Software Environment Matrix</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Component</th><th>Minimum Hardware</th><th>Software / Runtime Dependencies</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Backend Server</strong></td><td>2 vCPU, 2&nbsp;GB RAM, 10&nbsp;GB SSD</td><td>Linux x86_64/ARM64, Go 1.24+, Stockfish 19, MongoDB 6+, Redis 7+</td></tr>
+      <tr><td><strong>Web / Tauri Client</strong></td><td>Dual-Core CPU, 2&nbsp;GB RAM</td><td>Modern Chromium/Firefox/WebKit, Node 20+ (build), Rust/Tauri v2 (desktop)</td></tr>
+      <tr><td><strong>Flutter Native App</strong></td><td>ARM64 / x86_64 Device, 2&nbsp;GB RAM</td><td>Android 8+ / Linux GTK3 / Windows 10+ / macOS 12+ / iOS 14+</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.2 Multi-Tier System Architecture &amp; Strict Server Authority</h2>
+  <p>
+    Figure 3.1 illustrates the high-level polyglot architecture of ChessPasant, highlighting how Web/Tauri and Flutter clients interact with the Go server, data stores, and Stockfish engine tier.
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="760" height="310" fill="#ffffff"/>
+      <rect x="20" y="25" width="175" height="95" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="107" y="48" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f172a">Web &amp; Tauri Desktop</text>
+      <text x="107" y="66" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">SvelteKit 2 / Svelte 5</text>
+      <text x="107" y="81" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">chess.js Optimistic UI</text>
+      <text x="107" y="96" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">Stockfish WASM + LocalStorage</text>
+
+      <rect x="20" y="170" width="175" height="95" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="107" y="193" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f172a">Flutter Native App</text>
+      <text x="107" y="211" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">Dart 3 / Studio Noir UI</text>
+      <text x="107" y="226" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">Dio REST + GameSocket</text>
+      <text x="107" y="241" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#334155">GameArchive (SharedPrefs)</text>
+
+      <line x1="195" y1="72" x2="273" y2="115" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="195" y1="215" x2="273" y2="165" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="232" y="82" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#475569">HTTPS + WS</text>
+      <text x="232" y="210" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#475569">HTTPS + WS</text>
+
+      <rect x="275" y="45" width="220" height="215" rx="10" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+      <text x="385" y="68" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#0f172a">Go 1.24 Backend Server</text>
+      <rect x="290" y="80" width="190" height="32" rx="4" fill="#ffffff" stroke="#64748b"/>
+      <text x="385" y="100" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f172a">HTTP Router + Rate Limiter + Auth</text>
+      <rect x="290" y="120" width="190" height="32" rx="4" fill="#ffffff" stroke="#64748b"/>
+      <text x="385" y="140" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f172a">WebSocket Hub (RFC 6455 Rooms)</text>
+      <rect x="290" y="160" width="190" height="32" rx="4" fill="#ffffff" stroke="#64748b"/>
+      <text x="385" y="180" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f172a">GameService + Pure Go FIDE Chess</text>
+      <rect x="290" y="200" width="190" height="44" rx="4" fill="#ffffff" stroke="#64748b"/>
+      <text x="385" y="218" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f172a">Matchmaking / Rating / Review /</text>
+      <text x="385" y="232" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f172a">Puzzles / External Sync / Mailer</text>
+
+      <line x1="495" y1="90" x2="563" y2="55" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="495" y1="145" x2="563" y2="145" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="495" y1="215" x2="563" y2="235" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <rect x="565" y="22" width="175" height="65" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="652" y="45" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f172a">MongoDB</text>
+      <text x="652" y="62" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">Users, Games, Ratings,</text>
+      <text x="652" y="75" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">Puzzles, Friends, Challenges</text>
+
+      <rect x="565" y="110" width="175" height="70" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="652" y="133" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f172a">Redis</text>
+      <text x="652" y="150" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">Matchmaking, OTP State,</text>
+      <text x="652" y="163" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">JWT Revocation, WS Pub/Sub</text>
+
+      <rect x="565" y="202" width="175" height="75" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="652" y="224" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f172a">Stockfish 19 / Storage</text>
+      <text x="652" y="241" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">UCI Pool &amp; Engine Service</text>
+      <text x="652" y="254" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">+ S3 / Local Avatar Store</text>
+    </svg>
+    <div class="figure-caption">Figure 3.1: High-Level Polyglot Multi-Tier System Architecture</div>
+  </div>
+
+  <p>
+    Figure 3.2 traces the Strict Server Authority move execution sequence. Even when a client performs local optimistic rendering, the server remains the sole arbiter of legality, clock deduction, and game termination.
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="760" height="245" fill="#ffffff"/>
+      <rect x="30" y="15" width="120" height="30" rx="4" fill="#f1f5f9" stroke="#0f172a"/>
+      <text x="90" y="34" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">White Client</text>
+      <rect x="240" y="15" width="130" height="30" rx="4" fill="#f1f5f9" stroke="#0f172a"/>
+      <text x="305" y="34" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">WebSocket Hub</text>
+      <rect x="445" y="15" width="140" height="30" rx="4" fill="#f1f5f9" stroke="#0f172a"/>
+      <text x="515" y="34" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">GameService + Chess</text>
+      <rect x="630" y="15" width="110" height="30" rx="4" fill="#f1f5f9" stroke="#0f172a"/>
+      <text x="685" y="34" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Black Client</text>
+
+      <line x1="90" y1="45" x2="90" y2="230" stroke="#94a3b8" stroke-dasharray="4,3"/>
+      <line x1="305" y1="45" x2="305" y2="230" stroke="#94a3b8" stroke-dasharray="4,3"/>
+      <line x1="515" y1="45" x2="515" y2="230" stroke="#94a3b8" stroke-dasharray="4,3"/>
+      <line x1="685" y1="45" x2="685" y2="230" stroke="#94a3b8" stroke-dasharray="4,3"/>
+
+      <line x1="90" y1="75" x2="300" y2="75" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="300,75 292,71 292,79" fill="#0f172a"/>
+      <text x="195" y="69" text-anchor="middle" font-family="Arial" font-size="9">1. WS Intent: {type:"move", from, to}</text>
+
+      <line x1="305" y1="105" x2="510" y2="105" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="510,105 502,101 502,109" fill="#0f172a"/>
+      <text x="410" y="99" text-anchor="middle" font-family="Arial" font-size="9">2. MakeMove(gameID, userID)</text>
+
+      <rect x="445" y="115" width="140" height="34" rx="4" fill="#e2e8f0" stroke="#475569"/>
+      <text x="515" y="130" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="bold">Lock Mutex, Validate FIDE,</text>
+      <text x="515" y="142" text-anchor="middle" font-family="Arial" font-size="8.5">Deduct Clock (-100ms grace)</text>
+
+      <line x1="510" y1="170" x2="310" y2="170" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="310,170 318,166 318,174" fill="#0f172a"/>
+      <text x="410" y="164" text-anchor="middle" font-family="Arial" font-size="9">3. Authoritative MoveResult + Clocks</text>
+
+      <line x1="305" y1="202" x2="95" y2="202" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="95,202 103,198 103,206" fill="#0f172a"/>
+      <line x1="305" y1="202" x2="680" y2="202" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="680,202 672,198 672,206" fill="#0f172a"/>
+      <text x="195" y="196" text-anchor="middle" font-family="Arial" font-size="9">4. Broadcast Canonical FEN / Sync</text>
+      <text x="515" y="196" text-anchor="middle" font-family="Arial" font-size="9">4. Broadcast Move + Server Timers</text>
+    </svg>
+    <div class="figure-caption">Figure 3.2: Strict Server Authority Move Validation &amp; Clock Synchronization Sequence</div>
+  </div>
+
+  <h2>3.3 Data Flow Diagrams (Level-1 DFD)</h2>
+  <p>
+    Figure 3.3 decomposes ChessPasant into five cooperating server processes&mdash;Authentication &amp; Profiles, Matchmaking &amp; Social Graph, Live Game Room Hub, Engine &amp; CAPS Review, and Puzzle &amp; Rating Manager&mdash;illustrating data flows across MongoDB, Redis, Stockfish 19, and external Chess.com/Lichess APIs.
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 760 225" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="760" height="225" fill="#ffffff"/>
+      <rect x="15" y="80" width="110" height="60" rx="4" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="70" y="106" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Player /</text>
+      <text x="70" y="122" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Spectator</text>
+
+      <!-- Processes -->
+      <ellipse cx="250" cy="40" rx="85" ry="24" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/>
+      <text x="250" y="44" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">1.0 OTP Auth &amp; Profile</text>
+
+      <ellipse cx="250" cy="110" rx="85" ry="24" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/>
+      <text x="250" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">2.0 Matchmaking &amp; Duel</text>
+
+      <ellipse cx="250" cy="180" rx="85" ry="24" fill="#f8fafc" stroke="#0f172a" stroke-width="1.3"/>
+      <text x="250" y="184" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">3.0 Review &amp; Puzzles</text>
+
+      <!-- Stores -->
+      <rect x="440" y="20" width="140" height="40" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="510" y="44" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">D1: Users &amp; Ratings</text>
+
+      <rect x="440" y="90" width="140" height="40" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="510" y="114" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">D2: Games &amp; Redis Queue</text>
+
+      <rect x="440" y="160" width="140" height="40" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="510" y="184" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">D3: Puzzles &amp; Reviews</text>
+
+      <rect x="625" y="80" width="115" height="60" rx="4" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="682" y="106" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">Stockfish 19 /</text>
+      <text x="682" y="122" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">External APIs</text>
+
+      <line x1="125" y1="95" x2="170" y2="48" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="125" y1="110" x2="165" y2="110" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="125" y1="125" x2="170" y2="172" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="335" y1="40" x2="440" y2="40" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="335" y1="110" x2="440" y2="110" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="335" y1="180" x2="440" y2="180" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="580" y1="110" x2="625" y2="110" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="335" y1="175" x2="625" y2="125" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3,2"/>
+    </svg>
+    <div class="figure-caption">Figure 3.3: Level-1 Data Flow Diagram (DFD) of ChessPasant Core Subsystems</div>
+  </div>
+
+  <h2>3.4 Database Schema &amp; Persistence Design</h2>
+  <p>
+    ChessPasant splits persistence across MongoDB for durable historical records and Redis for sub-millisecond TTL-bounded ephemeral state (Figure 3.4). Table 3.2 summarizes the primary MongoDB collections and indexing strategies.
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="760" height="220" fill="#ffffff"/>
+      <rect x="20" y="20" width="160" height="90" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="20" y="20" width="160" height="22" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="100" y="35" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">users (MongoDB)</text>
+      <text x="28" y="56" font-family="Courier" font-size="8.5">_id: ObjectID (PK)</text>
+      <text x="28" y="70" font-family="Courier" font-size="8.5">username, email (uniq)</text>
+      <text x="28" y="84" font-family="Courier" font-size="8.5">passwordHash, avatar</text>
+      <text x="28" y="98" font-family="Courier" font-size="8.5">chessComUser, lichess</text>
+
+      <rect x="210" y="20" width="155" height="75" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="210" y="20" width="155" height="22" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="287" y="35" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">ratings (MongoDB)</text>
+      <text x="218" y="56" font-family="Courier" font-size="8.5">userId: ObjectID (FK)</text>
+      <text x="218" y="70" font-family="Courier" font-size="8.5">category, rating, rd</text>
+      <text x="218" y="84" font-family="Courier" font-size="8.5">gamesPlayed, wins</text>
+
+      <rect x="395" y="20" width="175" height="90" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="395" y="20" width="175" height="22" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="482" y="35" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">games (MongoDB)</text>
+      <text x="403" y="56" font-family="Courier" font-size="8.5">id: string (PK)</text>
+      <text x="403" y="70" font-family="Courier" font-size="8.5">whiteId, blackId (FK)</text>
+      <text x="403" y="84" font-family="Courier" font-size="8.5">pgn, moves[], result</text>
+      <text x="403" y="98" font-family="Courier" font-size="8.5">review (CAPS json)</text>
+
+      <rect x="595" y="20" width="145" height="75" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="595" y="20" width="145" height="22" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="667" y="35" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">puzzles (MongoDB)</text>
+      <text x="603" y="56" font-family="Courier" font-size="8.5">_id: ObjectID</text>
+      <text x="603" y="70" font-family="Courier" font-size="8.5">fen, solution[]</text>
+      <text x="603" y="84" font-family="Courier" font-size="8.5">rating, themes[]</text>
+
+      <rect x="20" y="135" width="345" height="65" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="20" y="135" width="345" height="20" rx="4" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="192" y="149" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">friendships &amp; challenges (MongoDB)</text>
+      <text x="30" y="170" font-family="Courier" font-size="8.5">requesterId / recipientId / status (pending|accepted)</text>
+      <text x="30" y="185" font-family="Courier" font-size="8.5">challengerId / challengedId / tc / colorPref / gameId</text>
+
+      <rect x="395" y="135" width="345" height="65" rx="5" fill="#fff7ed" stroke="#9a3412" stroke-width="1.4"/>
+      <rect x="395" y="135" width="345" height="20" rx="4" fill="#ffedd5" stroke="#9a3412"/>
+      <text x="567" y="149" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold" fill="#7c2d12">Ephemeral Keyspace (Redis TTL &amp; Pub/Sub)</text>
+      <text x="405" y="170" font-family="Courier" font-size="8.5">otp:pending:&lt;email&gt; | auth:revoked:&lt;jti&gt; | ws:ticket:&lt;id&gt;</text>
+      <text x="405" y="185" font-family="Courier" font-size="8.5">matchmaking:queue | game:events:&lt;gameId&gt; (Pub/Sub)</text>
+
+      <line x1="180" y1="55" x2="210" y2="55" stroke="#0f172a" stroke-width="1.2"/>
+      <line x1="100" y1="110" x2="100" y2="135" stroke="#0f172a" stroke-width="1.2"/>
+    </svg>
+    <div class="figure-caption">Figure 3.4: MongoDB Persistent Collections &amp; Redis Ephemeral Keyspace Schema</div>
+  </div>
+
+  <div class="table-caption">Table 3.2: MongoDB Collection &amp; Index Design</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Collection</th><th>Primary Keys &amp; Indexes</th><th>Stored Document Payload</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>Unique <code>username</code>, unique <code>email</code></td><td>Bcrypt password hash, bio, country, avatar URL, linked external handles</td></tr>
+      <tr><td><code>ratings</code></td><td>Compound <code>(userId, category)</code>, descending <code>rating</code></td><td>Per-category Elo rating, games played, win/loss/draw counts</td></tr>
+      <tr><td><code>games</code></td><td><code>_id</code>, <code>whiteId</code>, <code>blackId</code>, <code>createdAt</code></td><td>Time control, PGN, move records, final result, cached CAPS review JSON</td></tr>
+      <tr><td><code>puzzles</code></td><td><code>rating</code>, <code>themes</code>, <code>dailyDate</code></td><td>Initial FEN, multi-ply UCI solution array, tactical motif tags</td></tr>
+      <tr><td><code>friendships</code></td><td><code>(requesterId, recipientId)</code></td><td>Symmetric social graph edges (<code>pending</code>, <code>accepted</code>)</td></tr>
+      <tr><td><code>challenges</code></td><td><code>challengerId</code>, <code>challengedId</code>, <code>expiresAt</code></td><td>Rated flag, time control, color preference, resulting <code>gameId</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.4.1 Choice of MongoDB Over Relational &amp; Other Databases</h3>
+  <p>
+    Selecting the persistence layer involved evaluating Relational Databases (PostgreSQL/MySQL), Graph Databases (Neo4j), and Document Stores (MongoDB). ChessPasant adopts a <strong>polyglot persistence strategy</strong> pairing MongoDB with Redis:
+  </p>
+  <ul>
+    <li><strong>Complex Nested Game &amp; Review Documents:</strong> A completed chess game embeds an arbitrarily long <code>moves[]</code> array (positions, SAN, timestamps) and a nested CAPS <code>review</code> object containing per-ply centipawn scores, best moves, and <code>TacticalMotif</code> tags. In PostgreSQL, querying a game with its full review requires multi-table <code>JOIN</code>s or opaque JSONB blobs; MongoDB stores and retrieves the entire match atomically in a single indexed BSON document read.</li>
+    <li><strong>Schema Agility During Iterative Analytics:</strong> Adding new tactical motifs or external platform metadata (Chess.com/Lichess stats) requires zero rigid <code>ALTER TABLE</code> migration locks.</li>
+    <li><strong>Why Not MongoDB Alone (Role of Redis):</strong> High-churn, short-TTL state&mdash;such as 6-digit OTPs, revoked JWT JTIs, single-use WebSocket tickets, and matchmaking queues&mdash;benefits from Redis&rsquo;s sub-millisecond in-memory data structures, native TTL expiration, and atomic Pub/Sub fan-out (<code>game:events:*</code>), avoiding unnecessary disk write amplification on MongoDB.</li>
+  </ul>
+
+  <h2>3.5 REST API &amp; WebSocket Protocol Matrix</h2>
+  <div class="table-caption">Table 3.3: Primary REST API &amp; WebSocket Endpoint Matrix</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Subsystem</th><th>Method &amp; Route Pattern</th><th>Auth Guard</th><th>Responsibility</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Registration</strong></td><td><code>POST /api/v1/auth/register/{send-otp,verify-otp,resend-otp}</code></td><td>IP Rate-Limited</td><td>6-digit OTP email lifecycle &amp; user creation</td></tr>
+      <tr><td><strong>Sessions</strong></td><td><code>POST /api/v1/auth/{login,refresh,logout}</code></td><td>JWT / Cookie</td><td>Login, refresh rotation, Redis JTI revocation</td></tr>
+      <tr><td><strong>Profile</strong></td><td><code>GET|PUT /api/v1/users/{me,profile,avatar,link-accounts}</code></td><td>Bearer JWT</td><td>Profile updates, avatar upload, external sync</td></tr>
+      <tr><td><strong>Matchmaking</strong></td><td><code>POST|GET /api/v1/matchmaking/{join,status,leave}</code></td><td>Bearer JWT</td><td>Queue entry, rating pairing &amp; cancellation</td></tr>
+      <tr><td><strong>Games</strong></td><td><code>POST|GET /api/v1/games/{id}/{moves,resign,draw-*,pgn,review}</code></td><td>Bearer JWT / Public</td><td>Authoritative moves, draws, PGN &amp; CAPS review</td></tr>
+      <tr><td><strong>Puzzles</strong></td><td><code>GET|POST /api/v1/puzzles/{daily,weekly,random,:id/solve}</code></td><td>Public / Auth</td><td>Tactical puzzle serving, hints &amp; Elo updates</td></tr>
+  <h2>3.6 Security Threat Model &amp; Mitigation Matrix</h2>
+  <p>
+    Table 3.4 documents the principal security threats analyzed during architectural design and the corresponding controls enforced across the Go server and client tiers.
+  </p>
+  <div class="table-caption">Table 3.4: System Security Threat Model &amp; Mitigations</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Threat Vector</th><th>Attack Surface</th><th>Implemented Mitigation Control</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>JWT Exposure in WS Logs</strong></td><td>WebSocket upgrade URLs</td><td>Single-use short-lived tickets via <code>POST /api/v1/ws/ticket</code></td></tr>
+      <tr><td><strong>Cross-Site WS Hijacking</strong></td><td>Browser WebSocket handshake</td><td>Strict <code>Origin</code> policy validation in <code>Hub.HandleWebSocket</code></td></tr>
+      <tr><td><strong>X-Forwarded-For Spoofing</strong></td><td>Rate limiter IP extraction</td><td>Trusted-proxy CIDR verification in <code>internal/http/ratelimit.go</code></td></tr>
+      <tr><td><strong>HTML / XSS in OTP Emails</strong></td><td>Registration username field</td><td><code>html.EscapeString</code> sanitization in <code>internal/email/mailer.go</code></td></tr>
+      <tr><td><strong>Malicious Avatar Uploads</strong></td><td><code>POST /api/v1/users/avatar</code></td><td>5&nbsp;MB limit, magic-byte PNG/JPEG/GIF/WebP check, path sanitization</td></tr>
+      <tr><td><strong>Spectator Move Injection</strong></td><td>Live game WebSocket room</td><td>Server-side identity check rejecting non-player actions</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== CHAPTER 4: CORE ALGORITHMS & IMPLEMENTATION ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 4: Core Algorithms, Implementation &amp; Code Walkthrough</h1>
+
+  <h2>4.1 Pure Go FIDE Chess Rules Engine (<code>internal/chess</code>)</h2>
+  <p>
+    A foundational architectural choice of ChessPasant is implementing complete FIDE chess mechanics natively in Go (<code>apps/server/internal/chess</code>) rather than shelling out to Stockfish for legality checks. Every incoming move intent is validated in memory in microseconds across board boundaries, piece trajectories, pin constraints, castling transit squares, en-passant targets, pawn promotions, and automatic or claimable draw rules.
+  </p>
+  <p>
+    The engine decouples pseudo-legal move generation from strict king-safety filtering. Candidate moves are first enumerated by piece movement vectors, including double pawn pushes, diagonal captures, en-passant captures against <code>Position.EnPassantSquare</code>, and castling jumps encoded in <code>CastlingRights</code>. Each candidate move is then speculatively applied via <code>ApplyMoveWithoutTurnValidation</code>, and the resulting board is tested with <code>IsSquareAttacked</code> against the moving king&rsquo;s square.
+  </p>
+  <div class="block-title">Pseudocode 1: Pure Go Legal Move Generation &amp; FIDE Draw Detection (<code>validator.go</code>, <code>rules.go</code>)</div>
+  <div class="pseudo-block">FUNCTION LegalMoves(pos: Position) -&gt; List&lt;Move&gt;:
+    pseudoMoves &lt;- GeneratePseudoLegalMoves(pos)
+    legal &lt;- []
+    FOR EACH move IN pseudoMoves:
+        IF move.IsCastling:
+            VERIFY King is NOT currently in check
+            VERIFY King transit square is NOT attacked by Opponent
+        nextPos &lt;- ApplyMoveWithoutTurnValidation(pos, move)
+        kingSq &lt;- nextPos.Board.KingSquare(pos.SideToMove)
+        IF NOT IsSquareAttacked(nextPos, kingSq, Opponent(pos.SideToMove)):
+            APPEND move TO legal
+    RETURN legal
+
+FUNCTION CanOpponentMate(pos: Position, opp: Color) -&gt; Boolean:
+    IF opp has any Pawn, Rook, or Queen: RETURN TRUE
+    IF oppKnights == 0 AND oppBishops == 0: RETURN FALSE   // Lone King cannot mate
+    IF oppKnights + oppBishops == 1 AND otherDefenderPieces == 0:
+        RETURN FALSE   // K+N or K+B vs lone K cannot deliver mate (FIDE Art. 6.9)
+    RETURN TRUE</div>
+
+  <p>
+    Complementing move generation, <code>internal/chess/notation.go</code> and <code>pgn.go</code> implement Standard Algebraic Notation (SAN) disambiguation&mdash;checking whether multiple identical pieces can legally reach the destination square and adding file, rank, or full-square qualifiers accordingly&mdash;alongside tolerant PGN parsing for post-game analysis.
+  </p>
+
+  <h2>4.2 Matchmaking Engine &amp; Elo Rating System (<code>matchmaking</code>, <code>rating</code>)</h2>
+  <p>
+    The matchmaking engine (<code>internal/matchmaking/matchmaking.go</code>) maintains time-control-partitioned queues guarded by mutexes. When a player enters a queue, the matcher searches for an opponent whose rating lies within a dynamically widening Elo window proportional to queue wait duration, ensuring balanced pairings during peak traffic without starving off-peak queues.
+  </p>
+  <div class="block-title">Pseudocode 2: Dynamic Elo-Window Queue Matching Algorithm</div>
+  <div class="pseudo-block">FUNCTION TryMatch(player: QueueEntry) -&gt; Optional&lt;MatchPair&gt;:
+    waitSec &lt;- Now() - player.JoinedAt
+    maxDiff &lt;- MIN(600, 100 + waitSec * 20)   // Widens +20 ELO/sec up to 600
+    FOR EACH candidate IN Queue[player.TimeControl]:
+        IF candidate.UserID == player.UserID: CONTINUE
+        IF ABS(candidate.Rating - player.Rating) &lt;= maxDiff:
+            Remove both from Queue; Assign random/alternating colors
+            RETURN GameService.CreateGame(white, black, tc, rated=TRUE)
+    RETURN NIL</div>
+
+  <h3>Elo Rating Updates &amp; Social Challenge Integration</h3>
+  <p>
+    Upon game completion, <code>internal/game/service.go</code> invokes registered <code>onGameFinish</code> callbacks that compute updated ratings in <code>internal/rating/rating.go</code> across the active time-control category and persist updated records via MongoDB upserts. Unrated friend challenges created through <code>internal/friend/friend.go</code> follow the same authoritative lifecycle while bypassing rating adjustments.
+  </p>
+
+  <div class="table-caption">Table 4.1: Time-Control Categories &amp; Rating Constants (<code>internal/rating/rating.go</code>)</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Category</th><th><code>DetermineCategory</code> Rule</th><th>Default / Min</th><th>Default K-Factor</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Bullet</strong></td><td><code>initialSeconds / 60 &lt; 3</code> (e.g., 1+0, 2+1)</td><td>400 / 100 ELO</td><td>32 (<code>DefaultKFactor</code>)</td></tr>
+      <tr><td><strong>Blitz</strong></td><td><code>3 &le; mins &lt; 10</code> (e.g., 3+2, 5+0)</td><td>400 / 100 ELO</td><td>32 (<code>DefaultKFactor</code>)</td></tr>
+      <tr><td><strong>Rapid</strong></td><td><code>10 &le; mins &lt; 30</code> (e.g., 10+0, 15+10)</td><td>400 / 100 ELO</td><td>32 (<code>DefaultKFactor</code>)</td></tr>
+      <tr><td><strong>Classical</strong></td><td><code>mins &ge; 30</code> (e.g., 30+0, 60+0)</td><td>400 / 100 ELO</td><td>32 (<code>DefaultKFactor</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Opening Book Identification (<code>internal/openings</code>)</h3>
+  <p>
+    During both live play and post-game review, <code>internal/openings/openings.go</code> matches initial move sequences against an embedded ECO opening repertoire dictionary, tagging games with standard opening names (such as the Sicilian Defense, Ruy Lopez, or Queen&rsquo;s Gambit) and marking opening moves as <code>MotifBook</code> in review reports.
+  </p>
+
+  <div class="page-break"></div>
+  <h2>4.3 Authoritative Game Lifecycle &amp; Clock Daemon (<code>internal/game</code>)</h2>
+  <p>
+    Live multiplayer games are managed by <code>GameService</code> (<code>internal/game/service.go</code>) using in-memory <code>ActiveGame</code> state protected by <code>sync.RWMutex</code>. A background timeout watcher ticks periodically to detect flag falls even when neither player submits a move. Clocks enforce a <strong>100&nbsp;ms network lag compensation grace window</strong> per move to prevent unfair time penalties caused by internet jitter.
+  </p>
+  <div class="block-title">Code Snippet 1: Authoritative Clock Deduction (<code>apps/server/internal/game/model.go</code>)</div>
+  <div class="code-block">func (c *ClockState) UpdateAfterMove(incrementSeconds int) (timedOut bool) {
+    now := time.Now().UTC()
+    if !c.Started {
+        c.Started = true
+        c.LastMoveAt = now
+        incMs := int64(incrementSeconds) * 1000
+        c.WhiteTimeMs += incMs
+        c.ActiveColor = chess.Black
+        return false
+    }
+    elapsed := now.Sub(c.LastMoveAt).Milliseconds()
+    c.LastMoveAt = now
+
+    const lagCompensationMs = int64(100)
+    if elapsed &gt; lagCompensationMs {
+        elapsed -= lagCompensationMs
+    } else {
+        elapsed = 0
+    }
+    incMs := int64(incrementSeconds) * 1000
+    if c.ActiveColor == chess.White {
+        c.WhiteTimeMs -= elapsed
+        if c.WhiteTimeMs &lt;= 0 { c.WhiteTimeMs = 0; return true }
+        c.WhiteTimeMs += incMs
+        c.ActiveColor = chess.Black
+    } else { /* symmetrical deduction for Black */ }
+    return false
+}</div>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 740 165" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="740" height="165" fill="#ffffff"/>
+      <rect x="25" y="55" width="110" height="44" rx="22" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="80" y="81" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="bold">Waiting</text>
+
+      <line x1="135" y1="77" x2="215" y2="77" stroke="#0f172a" stroke-width="1.5"/>
+      <polygon points="215,77 207,73 207,81" fill="#0f172a"/>
+      <text x="175" y="68" text-anchor="middle" font-family="Arial" font-size="8.5">Join / Match</text>
+
+      <rect x="215" y="55" width="125" height="44" rx="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+      <text x="277" y="81" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold">Playing</text>
+
+      <line x1="80" y1="99" x2="80" y2="138" stroke="#475569" stroke-width="1.2"/>
+      <line x1="80" y1="138" x2="215" y2="138" stroke="#475569" stroke-width="1.2"/>
+      <text x="145" y="132" text-anchor="middle" font-family="Arial" font-size="8.5">Aborted (0 moves)</text>
+
+      <line x1="340" y1="77" x2="430" y2="35" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="340" y1="77" x2="430" y2="77" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="340" y1="77" x2="430" y2="119" stroke="#0f172a" stroke-width="1.4"/>
+
+      <rect x="430" y="15" width="285" height="32" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="572" y="35" text-anchor="middle" font-family="Arial" font-size="9.5">Decisive: Checkmate | Resign | Timeout (Elo +/-)</text>
+
+      <rect x="430" y="61" width="285" height="32" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="572" y="81" text-anchor="middle" font-family="Arial" font-size="9.5">Draw: Stalemate | Insufficient | Agreement | 50-Move</text>
+
+      <rect x="430" y="107" width="285" height="32" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="572" y="127" text-anchor="middle" font-family="Arial" font-size="9.5">Post-Finish: MongoDB Persist + Async CAPS Hook</text>
+    </svg>
+    <div class="figure-caption">Figure 4.1: Authoritative Game Lifecycle &amp; Finalization State Machine</div>
+  </div>
+
+  <h2>4.4 Concurrent WebSocket Hub &amp; Redis Pub/Sub Scaling</h2>
+  <p>
+    The WebSocket communication hub (<code>apps/server/internal/websocket/websocket.go</code>) manages live room subscriptions. To avoid passing long-lived bearer JWTs in browser WebSocket URLs (which are frequently captured in reverse-proxy access logs), clients first request a short-lived, single-use ticket via <code>POST /api/v1/ws/ticket</code>. During upgrade, <code>Hub.HandleWebSocket</code> verifies the request <code>Origin</code> against configured production, dev-localhost, and Tauri desktop policies before spawning dedicated <code>readPump</code> and <code>writePump</code> goroutines.
+  </p>
+  <div class="block-title">Pseudocode 3: WebSocket Hub Room Dispatch &amp; Spectator Guard (<code>websocket.go</code>)</div>
+  <div class="pseudo-block">ON HandleWebSocket(w, r, gameID):
+    VERIFY Origin header against HubConfig (Reject HTTP 403 on untrusted origin)
+    claims &lt;- ConsumeSingleUseTicket(r.Query("ticket")) OR ValidateCookieJWT(r)
+    Upgrade HTTP connection -&gt; Client{gameID, userID, username, sendChan[256]}
+    Register client into Room[gameID]; Emit canonical "init" board + clock state
+
+ON Client.handleMessage(msg):
+    IF msg.Type == "ping": send {"type": "pong"}; RETURN
+    IF client.userID NOT IN {game.WhiteID, game.BlackID}:
+        sendError("spectators cannot perform game actions"); RETURN
+    SWITCH msg.Type:
+        CASE "move":         res &lt;- GameService.MakeMove(...); Broadcast(gameID, res)
+        CASE "offer_draw":   GameService.OfferDraw(...); Broadcast(gameID, "draw_offered")
+        CASE "accept_draw":  GameService.AcceptDraw(...); BroadcastGameOver(...)
+        CASE "decline_draw": GameService.DeclineDraw(...); Broadcast(gameID, "draw_declined")
+        CASE "claim_draw":   GameService.ClaimDraw(...); BroadcastGameOver(...)
+        CASE "resign":       GameService.Resign(...); BroadcastGameOver(...)
+    IF Redis Pub/Sub configured: Publish serialized frame to "game:events:" + gameID</div>
+
+  <h3>Disconnect Grace Window &amp; Horizontal Cluster Sync</h3>
+  <p>
+    When a player&rsquo;s TCP socket drops unexpectedly, <code>Hub.handlePlayerDisconnect</code> inspects whether the match is still in <code>StatusPlaying</code>. Rather than immediately forfeiting the game on transient mobile network handoffs, the hub notifies the room of the disconnect state and schedules a grace period, allowing seamless socket reattachment via a fresh WebSocket ticket while keeping the authoritative server clock running. Across multi-instance deployments, <code>subscribeRedis</code> listens on <code>game:events:*</code> and relays remote move broadcasts to local room subscribers.
+  </p>
+
+  <div class="page-break"></div>
+  <h2>4.5 Hybrid Stockfish 19 UCI Pool &amp; CAPS Game Review</h2>
+  <p>
+    ChessPasant&rsquo;s analytical engine (<code>internal/engine/engine.go</code>) and review module (<code>internal/review/review.go</code>) operate across three fallback tiers (Figure 4.2): (1) an authenticated remote engine microservice (<code>cmd/engine-service</code>) reachable over HTTP when horizontal CPU offloading is desired, (2) a local pool of long-lived Stockfish 19 UCI sub-processes communicating over stdin/stdout pipes, and (3) a deterministic pure-Go 2-ply minimax evaluator (<code>fallbackEval</code>) with piece-square tables.
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 740 135" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="740" height="135" fill="#ffffff"/>
+      <rect x="15" y="40" width="115" height="50" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="72" y="62" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">PGN / Moves[]</text>
+      <text x="72" y="77" text-anchor="middle" font-family="Arial" font-size="8.5">Parse &amp; Replay</text>
+
+      <line x1="130" y1="65" x2="170" y2="65" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="170" y="20" width="175" height="90" rx="6" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="257" y="40" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Hybrid Engine Router</text>
+      <text x="257" y="58" text-anchor="middle" font-family="Arial" font-size="8.5">1. Remote Engine Service (HTTP)</text>
+      <text x="257" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">2. Local Stockfish 19 UCI Pool</text>
+      <text x="257" y="90" text-anchor="middle" font-family="Arial" font-size="8.5">3. Pure Go 2-Ply Fallback</text>
+
+      <line x1="345" y1="65" x2="385" y2="65" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="385" y="32" width="155" height="66" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="462" y="54" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">Logistic Win-Chance</text>
+      <text x="462" y="70" text-anchor="middle" font-family="Arial" font-size="8.5">W(cp) &amp; Win% Loss</text>
+      <text x="462" y="84" text-anchor="middle" font-family="Arial" font-size="8.5">Sacrifice Detection</text>
+
+      <line x1="540" y1="65" x2="580" y2="65" stroke="#0f172a" stroke-width="1.4"/>
+      <rect x="580" y="32" width="145" height="66" rx="6" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="652" y="54" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">ReviewOutput JSON</text>
+      <text x="652" y="70" text-anchor="middle" font-family="Arial" font-size="8.5">CAPS Accuracy %</text>
+      <text x="652" y="84" text-anchor="middle" font-family="Arial" font-size="8.5">Est. Elo + Classifications</text>
+    </svg>
+    <div class="figure-caption">Figure 4.2: Hybrid Stockfish 19 Engine Evaluation &amp; CAPS Game Review Pipeline</div>
+  </div>
+
+  <div class="block-title">Pseudocode 4: Pure Go 2-Ply Fallback Minimax Evaluator (<code>engine.go</code>)</div>
+  <div class="pseudo-block">FUNCTION fallbackEval(fen: String) -&gt; Evaluation:
+    pos &lt;- ParseFEN(fen); legal &lt;- chess.LegalMoves(pos)
+    IF legal IS EMPTY:
+        RETURN Checkmate(+/-10000) IF chess.IsCheck(pos) ELSE Stalemate(0)
+    FOR EACH move m IN legal:
+        pos1 &lt;- chess.ApplyMove(pos, m)
+        oppMoves &lt;- chess.LegalMoves(pos1)
+        IF oppMoves IS EMPTY AND chess.IsCheck(pos1):
+            RETURN MateIn1(m)   // Immediate forced mate detected
+        // Minimax Ply 2 against static material + piece-square tables
+        score[m] &lt;- Extremum_{om IN oppMoves}(evaluateStaticPosition(ApplyMove(pos1, om)))
+    RETURN Best move maximizing side-to-move evaluation</div>
+
+  <p>
+    Code Snippet 2 illustrates how overall CAPS accuracy and blunder/mistake counts map to an estimated game performance rating clamped cleanly between 400 and 2850 ELO.
+  </p>
+  <div class="block-title">Code Snippet 2: CAPS Performance Rating Calculation (<code>apps/server/internal/review/review.go</code>)</div>
+  <div class="code-block">base := 400.0 + (math.Pow(math.Max(0, accuracy-30)/70.0, 1.35) * 2200.0)
+blunderPenalty := float64(blunders) * 120.0
+mistakePenalty := float64(mistakes) * 55.0
+inaccuracyPenalty := float64(inaccuracies) * 20.0
+
+penalty := (blunderPenalty + mistakePenalty + inaccuracyPenalty) *
+           (15.0 / float64(math.Max(10, float64(movesCount))))
+perf := math.Min(2850, math.Max(400, base-penalty))
+return int(math.Round(perf/10) * 10)</div>
+
+  <h3>4.5.1 Tactical Motif Classifier (<code>internal/review/tactics.go</code>)</h3>
+  <p>
+    Beyond scalar accuracy percentages, <code>ClassifyAndExplain</code> in <code>internal/review/tactics.go</code> inspects board geometry before and after each move to emit human-readable coaching commentary across 21 distinct <code>TacticalMotif</code> classifications (Table 4.2), detecting knight forks, pawn forks, discovered checks, double checks, hanging-piece blunders, and brilliant piece sacrifices.
+  </p>
+  <div class="table-caption">Table 4.2: Representative Tactical Motifs in <code>internal/review/tactics.go</code></div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Motif Constant</th><th>Detection Condition &amp; Coaching Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>brilliant_sacrifice</code></td><td>Material sacrifice into attacked square (<code>isPieceSacrifice</code>) maintaining winning eval</td></tr>
+      <tr><td><code>knight_fork</code> / <code>pawn_fork</code></td><td>Moved knight or pawn simultaneously attacks &ge; 2 higher-value opponent pieces</td></tr>
+      <tr><td><code>discovered_check</code> / <code>double_check</code></td><td>Vacating a line reveals check from a slider, or delivers dual-piece check</td></tr>
+      <tr><td><code>hanging_blunder</code> / <code>missed_mate</code></td><td>Move leaves piece undefended or misses a forced checkmate sequence</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.5.2 Standalone Engine Microservice (<code>cmd/engine-service</code>)</h3>
+  <p>
+    To decouple CPU-heavy Stockfish 19 search from the primary HTTP/WebSocket gateway, <code>cmd/engine-service/main.go</code> exposes <code>buildEngineMux</code> with four endpoints: public <code>GET /health</code> and secret-authenticated (<code>X-Engine-Secret</code> or <code>Authorization: Bearer</code>) <code>POST /evaluate</code>, <code>POST /bot-move</code>, and <code>POST /review</code>, supporting graceful SIGINT/SIGTERM shutdown.
+  </p>
+
+  <h2>4.6 Security, OTP Auth, Mailer, Storage &amp; Rate Limiting</h2>
+  <p>
+    Account onboarding enforces email ownership via 6-digit OTP verification (<code>internal/auth/auth.go</code>). Pending registrations are stored in Redis with strict TTL expiration and maximum verification attempt counters to prevent brute-force guessing. Passwords are hashed with bcrypt, and authenticated sessions issue an access/refresh JWT pair where refresh tokens rotate on every use and revoked JTIs are blacklisted in Redis until expiry.
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 740 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="740" height="120" fill="#ffffff"/>
+      <rect x="15" y="32" width="125" height="50" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="77" y="53" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">1. Send OTP</text>
+      <text x="77" y="68" text-anchor="middle" font-family="Arial" font-size="8">Rate Limit + Redis TTL</text>
+
+      <line x1="140" y1="57" x2="175" y2="57" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="175" y="32" width="135" height="50" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="242" y="53" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">2. UniversalMailer</text>
+      <text x="242" y="68" text-anchor="middle" font-family="Arial" font-size="8">Resend API / STARTTLS</text>
+
+      <line x1="310" y1="57" x2="345" y2="57" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="345" y="32" width="140" height="50" rx="6" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="415" y="53" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">3. Verify OTP</text>
+      <text x="415" y="68" text-anchor="middle" font-family="Arial" font-size="8">Attempt Guard + Create User</text>
+
+      <line x1="485" y1="57" x2="520" y2="57" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="520" y="32" width="205" height="50" rx="6" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="622" y="53" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold">4. JWT Pair &amp; Rotation</text>
+      <text x="622" y="68" text-anchor="middle" font-family="Arial" font-size="8">Refresh Rotate + Redis JTI Revoke</text>
+    </svg>
+    <div class="figure-caption">Figure 4.3: Multi-Factor OTP Registration &amp; Token Rotation Flow</div>
+  </div>
+
+  <p>
+    Email dispatch (<code>internal/email/mailer.go</code>) supports both Resend HTTP API delivery (Code Snippet 3) and direct SMTP/STARTTLS transport, escaping usernames with <code>html.EscapeString</code> to neutralize HTML injection. Avatar uploads (<code>internal/storage/storage.go</code>) enforce a 5&nbsp;MB cap, magic-byte inspection for PNG/JPEG/GIF/WebP, and path-traversal sanitization, supporting both S3-compatible object buckets and local disk fallback.
+  </p>
+  <div class="block-title">Code Snippet 3: Resend HTTP Payload Dispatch (<code>apps/server/internal/email/mailer.go</code>)</div>
+  <div class="code-block">payload := map[string]interface{}{
+    "from": from, "to": []string{toEmail}, "subject": subject, "html": html, "text": text,
+}
+bodyBytes, err := json.Marshal(payload)
+req, err := http.NewRequestWithContext(ctx, http.MethodPost, resendURL, bytes.NewReader(bodyBytes))
+req.Header.Set("Authorization", "Bearer "+m.cfg.ResendAPIKey)
+req.Header.Set("Content-Type", "application/json")
+resp, err := m.httpClient.Do(req)</div>
+
+  <h3>Trusted-Proxy Rate Limiting &amp; Avatar Magic-Byte Validation</h3>
+  <p>
+    To prevent attackers from bypassing IP-based rate limits via forged <code>X-Forwarded-For</code> headers, <code>internal/http/ratelimit.go</code> parses configured trusted reverse-proxy CIDRs at startup. Proxy headers are honored <em>only</em> when the direct TCP <code>RemoteAddr</code> belongs to a trusted proxy subnet. Similarly, <code>internal/storage/storage.go</code> validates uploaded avatars by inspecting raw file magic bytes (PNG, JPEG, GIF, WebP) rather than trusting client-supplied MIME headers, enforces a strict 5&nbsp;MB payload ceiling, and sanitizes filenames against directory traversal before persisting to S3 or local disk.
+  </p>
+
+  <div class="block-title">Pseudocode 5a: Dual-Transport Authentication Middleware (<code>handler.go</code>) &amp; Proxy Guard</div>
+  <div class="pseudo-block">FUNCTION withAuth(handler):
+    token &lt;- Extract Bearer token from Authorization header
+    IF token IS EMPTY: token &lt;- Read "access_token" HTTP-only cookie
+    claims &lt;- AuthService.ValidateAccessToken(token)
+    IF claims INVALID OR isTokenRevoked(claims.JTI) IN Redis:
+        RETURN HTTP 401 UNAUTHORIZED
+    INVOKE handler(w, r, claims)
+
+FUNCTION getClientIP(r):
+    remoteIP &lt;- StripPort(r.RemoteAddr)
+    IF isTrustedProxy(remoteIP) AND r.Header("X-Forwarded-For") != "":
+        RETURN FirstNonProxyIP(XForwardedFor)
+    RETURN remoteIP</div>
+
+  <div class="page-break"></div>
+  <h2>4.7 Cross-Platform Clients: SvelteKit Web &amp; Flutter Native App</h2>
+  <p>
+    Both client applications share the monochrome <em>Studio Noir</em> design language while adapting cleanly to web/desktop and touch/mobile form factors. In <code>apps/web/src/lib/api/client.ts</code>, an asynchronous single-flight refresh lock ensures that multiple simultaneous API calls receiving HTTP <code>401</code> trigger only one <code>/auth/refresh</code> request before transparently retrying.
+  </p>
+  <div class="block-title">Pseudocode 5: Web Single-Flight 401 Token Refresh &amp; Optimistic Reconciliation</div>
+  <div class="pseudo-block">FUNCTION request(endpoint, options):
+    Attach Bearer access_token from localStorage
+    res &lt;- fetch(getApiBase() + endpoint, options)
+    IF res.status == 401 AND NOT endpoint.startsWith("/auth/"):
+        IF refreshPromise == NULL:
+            refreshPromise &lt;- POST /auth/refresh (deduplicates concurrent 401s)
+        newAccess &lt;- AWAIT refreshPromise
+        IF newAccess != NULL:
+            res &lt;- Retry fetch with updated Authorization header
+    RETURN parsed JSON or THROW structured Error</div>
+
+  <p>
+    On the native Flutter app (<code>apps/app</code>), <code>HomeScreen</code> integrates five primary tabs via a floating <code>NavigationDock</code> (<em>Play</em>, <em>Online</em>, <em>Puzzles</em>, <em>Analysis</em>, <em>Profile</em>), supported by a pure-Dart <code>ChessEngine</code>, interactive <code>ChessBoardWidget</code> with promotion selection, and persistent local match archiving via <code>GameArchive</code> (Code Snippet 4).
+  </p>
+
+  <div class="figure-box">
+    <svg viewBox="0 0 740 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="740" height="120" fill="#ffffff"/>
+      <rect x="20" y="18" width="124" height="78" rx="8" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="82" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">1. Play Tab</text>
+      <text x="82" y="60" text-anchor="middle" font-family="Arial" font-size="8.5">Pass &amp; Play Screen</text>
+      <text x="82" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">Bot Game Screen</text>
+
+      <rect x="164" y="18" width="124" height="78" rx="8" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="226" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">2. Online Tab</text>
+      <text x="226" y="60" text-anchor="middle" font-family="Arial" font-size="8.5">Presets &amp; Custom TC</text>
+      <text x="226" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">Live GameScreen (WS)</text>
+
+      <rect x="308" y="18" width="124" height="78" rx="8" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="370" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">3. Puzzles Tab</text>
+      <text x="370" y="60" text-anchor="middle" font-family="Arial" font-size="8.5">Daily / Weekly / Random</text>
+      <text x="370" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">Hint &amp; Elo Feedback</text>
+
+      <rect x="452" y="18" width="124" height="78" rx="8" fill="#f8fafc" stroke="#0f172a"/>
+      <text x="514" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">4. Analysis Tab</text>
+      <text x="514" y="60" text-anchor="middle" font-family="Arial" font-size="8.5">GameArchive Replay</text>
+      <text x="514" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">EvalBar + Best Move</text>
+
+      <rect x="596" y="18" width="124" height="78" rx="8" fill="#e2e8f0" stroke="#0f172a"/>
+      <text x="658" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">5. Profile Tab</text>
+      <text x="658" y="60" text-anchor="middle" font-family="Arial" font-size="8.5">Auth, Friends, Challenges</text>
+      <text x="658" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">Global Leaderboard</text>
+    </svg>
+    <div class="figure-caption">Figure 4.4: Flutter <em>Studio Noir</em> 5-Tab NavigationDock Architecture</div>
+  </div>
+
+  <div class="block-title">Code Snippet 4: Persistent Flutter Match Archive (<code>apps/app/lib/chess/game_archive.dart</code>)</div>
+  <div class="code-block">static Future&lt;void&gt; saveGame(SavedGameRecord game) async {
+  lastPlayedGame = game;
+  recentGames.removeWhere((g) =&gt; g.gameId != null &amp;&amp; g.gameId == game.gameId);
+  recentGames.insert(0, game);
+  if (recentGames.length &gt; 20) {
+    recentGames.removeLast();
+  }
+  await _persist();
+}</div>
+
+  <h3>4.7.1 Dedicated Flutter Game Screens &amp; Reusable Widgets</h3>
+  <p>
+    Beyond <code>HomeScreen</code>, the Flutter application separates each active play mode into dedicated screen widgets:
+  </p>
+  <ul>
+    <li><strong><code>PassAndPlayScreen</code> (<code>pass_and_play_screen.dart</code>):</strong> Supports local two-player timed or untimed matches, board flipping, full move-history scrubbing (First, Previous, Next, Live), and confirmation dialogs via <code>ConfirmDialog</code> before reset, resignation, or navigation exit.</li>
+    <li><strong><code>BotGameScreen</code> (<code>bot_game_screen.dart</code>):</strong> Pairs the local <code>ChessEngine</code> against either the Go backend <code>/api/v1/chess/bot-move</code> endpoint or a deterministic local fallback move selector across selectable difficulty levels.</li>
+    <li><strong><code>GameScreen</code> (<code>game_screen.dart</code>):</strong> Renders live multiplayer duels driven by <code>GameSocketClient</code> (with injectable <code>socketFactory</code> for offline testing), processing <code>init</code>, <code>move</code>, <code>draw_offered</code>, and <code>game_over</code> WebSocket frames in real time.</li>
+    <li><strong><code>ChessBoardWidget</code> &amp; <code>EvalBar</code> (<code>widgets/</code>):</strong> Provides responsive 8&times;8 board rendering, tap-to-move and drag-and-drop gestures, interactive pawn promotion piece selection (<code>Promote Pawn</code>), and animated centipawn/mate evaluation bars.</li>
+  </ul>
+
+  <h3>4.7.2 Web Frontend Stores, Audio &amp; Desktop Integration (<code>apps/web</code>)</h3>
+  <p>
+    The SvelteKit 5 web client organizes reactive state into modular stores: <code>authStore</code> (session hydration and automatic token refresh), <code>gameStore</code> (canonical board, clocks, promotion state, and opponent disconnect tracking), <code>localGames</code> (browser <code>localStorage</code> archive), and <code>preferences</code> (board theme, Studio Noir app theme, master volume, and sound toggle). <code>config.ts</code> automatically switches between Vite dev proxy paths (<code>/api/v1</code>), production web origins, and Tauri v2 desktop endpoints (<code>https://chess.yogeshmallik.in/api/v1</code>).
+  </p>
+
+  <h3>4.7.3 UI/UX Design Philosophy, Visual Feel &amp; Tactile Ergonomics</h3>
+  <p>
+    User experience across both Web and Flutter clients is governed by a strict <strong>distraction-free competitive minimalism</strong> standard documented in <code>docs/FRONTEND_AND_UI_DESIGN.md</code>:
+  </p>
+  <ul>
+    <li><strong>Dynamic Multi-Theme &amp; Studio Noir Palette:</strong> Web users switch instantaneously via <code>data-app-theme</code> between <em>Dark Slate</em>, <em>Chess Classic</em>, <em>OLED Black</em>, and <em>Emerald Studio</em>, while Flutter delivers the high-contrast monochrome <em>Studio Noir</em> palette designed to minimize eye fatigue during long tactical sessions.</li>
+    <li><strong>Zero-Emoji Vector Crispness &amp; Staunton SVGs:</strong> All UI icons and Cburnett Staunton chess pieces are rendered as inline vector SVGs with subtle dual-tone gradients and drop shadows, scaling losslessly on 4K/Retina screens with zero sprite-sheet loading flicker.</li>
+    <li><strong>Viewport Clamping &amp; Ergonomic Interaction:</strong> The web board container enforces <code>max-width: min(100%, calc(100dvh - 180px), calc(100vw - 32px))</code> so the entire 8&times;8 grid remains visible without vertical scrolling on 13&ndash;15&Prime; laptops. Both click-to-move and smooth drag-and-drop gestures pair with Web Audio API / lazy <code>AudioPlayer</code> acoustic wood-impact cues and instant optimistic snapback reconciliation.</li>
+  </ul>
+
+  <div class="figure-box">
+    <img src="report_assets/ui_home.png" alt="ChessPasant Home Landing UI" style="width: 92%; height: auto; border-radius: 6px;" />
+    <div class="figure-caption">Figure 4.5: ChessPasant Home Dashboard &amp; Interactive Preview Board (<em>Studio Noir</em> UI)</div>
+  </div>
+
+  <div class="figure-box">
+    <img src="report_assets/ui_play.png" alt="ChessPasant Bot &amp; Pass-and-Play Board UI" style="width: 92%; height: auto; border-radius: 6px;" />
+    <div class="figure-caption">Figure 4.6: Bot Sparring Workspace (Elena 800 ELO Persona, Clocks &amp; Move History)</div>
+  </div>
+
+  <div class="figure-box">
+    <img src="report_assets/ui_analysis.png" alt="ChessPasant Analysis &amp; Review Laboratory UI" style="width: 92%; height: auto; border-radius: 6px;" />
+    <div class="figure-caption">Figure 4.7: Game Analysis &amp; CAPS Review Laboratory (Evaluation Bar &amp; Review Controls)</div>
+  </div>
+
+  <div class="figure-box">
+    <img src="report_assets/web_mobile.png" alt="ChessPasant Mobile Responsive UI" style="width: 46%; height: auto; border-radius: 8px;" />
+    <div class="figure-caption">Figure 4.8: Mobile Responsive Play Interface (390&times;844 Viewport Clamping &amp; Stacked Controls)</div>
+  </div>
+
+  <div class="figure-box">
+    <img src="report_assets/ui_download.png" alt="ChessPasant Cross-Platform Download Portal" style="width: 92%; height: auto; border-radius: 6px;" />
+    <div class="figure-caption">Figure 4.9: Cross-Platform Native App Distribution Portal (Linux, Windows, macOS, Android)</div>
+  </div>
+
+  <div class="figure-box">
+    <div style="display: flex; justify-content: center; align-items: flex-start; gap: 18px;">
+      <img src="report_assets/flutter_mobile_home.jpg" alt="ChessPasant Native Flutter Mobile Play Dashboard" style="width: 36%; height: auto; border-radius: 10px; border: 1px solid #d1d5db;" />
+      <img src="report_assets/flutter_mobile_profile.jpg" alt="ChessPasant Native Flutter Mobile Player Profile" style="width: 36%; height: auto; border-radius: 10px; border: 1px solid #d1d5db;" />
+    </div>
+    <div class="figure-caption">Figure 4.10: Native Flutter Mobile App Screens &mdash; Play Dashboard (Quick Pairing, Bot Sparring, Daily Tactical Workout) &amp; Player Profile with Floating NavigationDock</div>
+  </div>
+
+  <h2>4.8 Tactical Puzzles, External Platform Sync &amp; Friend Challenges</h2>
+  <p>
+    Beyond live matchmaking, ChessPasant delivers an interactive tactical training subsystem (<code>internal/puzzle/puzzle.go</code>) seeded with curated multi-ply puzzles tagged by tactical motifs (<em>mate, fork, pin, skewer, discovered attack</em>) and difficulty tiers. Puzzles are exposed across three modes: a deterministic <strong>Daily Puzzle</strong> rotated by calendar date, a <strong>Weekly Pack</strong>, and rating-filtered <strong>Random Puzzles</strong>. Each user submission is validated ply-by-ply on the server, returning the opponent&rsquo;s forced reply move on intermediate plies and adjusting the player&rsquo;s Puzzle Elo rating upon completion.
+  </p>
+  <p>
+    To unify a player&rsquo;s competitive identity across the wider chess ecosystem, <code>internal/external/external.go</code> integrates asynchronously with the public <strong>Chess.com</strong> and <strong>Lichess</strong> REST/NDJSON APIs using concurrent goroutines guarded by <code>sync.WaitGroup</code> and SSRF protection (blocking redirects to private or loopback IP ranges via <code>isPrivateOrLoopbackIP</code>). Simultaneously, <code>internal/friend/friend.go</code> maintains bidirectional friend graphs and direct game challenges with customizable time controls and color preferences.
+  </p>
+
+  <div class="block-title">Pseudocode 6: Concurrent External Stat Aggregation &amp; SSRF Protection</div>
+  <div class="pseudo-block">FUNCTION FetchExternalComparison(ctx, user):
+    httpClient.CheckRedirect &lt;- REJECT IF DNS resolves to loopback/private CIDR
+    SPAWN goroutine 1: chessComStats &lt;- GET chessComBaseURL + "/pub/player/" + user.ChessCom
+    SPAWN goroutine 2: lichessStats  &lt;- GET lichessBaseURL  + "/api/user/" + user.Lichess
+    WAIT sync.WaitGroup
+    MERGE ChessPasant ratings + external stats -&gt; PlatformComparison JSON
+    RETURN HTTP 200 PlatformComparison</div>
+
+  <p>
+    Complementing external stat comparison, <code>internal/friend/friend.go</code> validates challenge recipients, prevents self-challenges, and records pending/accepted challenge states in MongoDB. When a recipient accepts a challenge via <code>POST /api/v1/challenges/{id}/respond</code>, the HTTP handler resolves color preferences (<code>white</code>, <code>black</code>, or randomized parity) and immediately provisions an authoritative room in <code>GameService</code>.
+  </p>
+</div>
+
+<!-- ==================== CHAPTER 5: TESTING & VERIFICATION ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 5: Testing, Coverage Audit &amp; Verification</h1>
+
+  <h2>5.1 Multi-Stack Testing Strategy &amp; Perft Correctness</h2>
+  <p>
+    To ensure engineering reliability without requiring live external cloud dependencies in CI, deterministic isolation harnesses were constructed across all three stacks:
+  </p>
+  <ul>
+    <li><strong>Go Backend (<code>apps/server</code>):</strong> Combinatorial Perft move-tree verification (<code>internal/chess/perft_test.go</code>), MongoDB repository tests using <code>mongo/integration/mtest</code>, local in-memory TCP RESP Redis and STARTTLS SMTP test servers, mock S3 HTTP object endpoints, and live <code>httptest.NewServer</code> + <code>gorilla/websocket</code> dialer integration tests.</li>
+    <li><strong>Web Frontend (<code>apps/web</code>):</strong> Vitest 5.1.2 with V8 coverage and <code>happy-dom</code> DOM emulation, stubbing <code>globalThis.fetch</code> to exercise every API namespace and 401 retry recovery flow alongside <code>svelte-check</code> static diagnostics.</li>
+    <li><strong>Flutter Native App (<code>apps/app</code>):</strong> <code>flutter_test</code> unit, widget, and full-screen harnesses using mocked <code>SharedPreferences</code>, a fake <code>Dio</code> <code>HttpClientAdapter</code>, and injected offline <code>socketFactory</code> WebSocket streams.</li>
+  </ul>
+
+  <div class="table-caption">Table 5.0: Perft Combinatorial Move-Tree Correctness Verification (Initial Position)</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Depth (Ply)</th><th>Expected Legal Leaf Nodes (FIDE)</th><th>ChessPasant Go Engine Output</th><th>Verification</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Depth 1</td><td>20</td><td>20</td><td>Exact Match</td></tr>
+      <tr><td>Depth 2</td><td>400</td><td>400</td><td>Exact Match</td></tr>
+      <tr><td>Depth 3</td><td>8,902</td><td>8,902</td><td>Exact Match</td></tr>
+      <tr><td>Depth 4</td><td>197,281</td><td>197,281</td><td>Exact Match</td></tr>
+    </tbody>
+  </table>
+  <div class="page-break"></div>
+
+  <h2>5.2 Quantitative Coverage Audit Across Go, Web &amp; Flutter</h2>
+  <div class="figure-box">
+    <svg viewBox="0 0 740 190" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="740" height="190" fill="#ffffff"/>
+      <text x="370" y="20" text-anchor="middle" font-family="Arial" font-size="11" font-weight="bold" fill="#0f172a">Verified Test Coverage Across Stacks (%)</text>
+
+      <text x="20" y="48" font-family="Arial" font-size="9.5" font-weight="bold">Go Backend (Total)</text>
+      <rect x="195" y="36" width="460" height="16" fill="#e2e8f0" rx="3"/>
+      <rect x="195" y="36" width="350" height="16" fill="#0f172a" rx="3"/>
+      <text x="665" y="48" font-family="Arial" font-size="9.5" font-weight="bold">76.0%</text>
+
+      <text x="20" y="74" font-family="Arial" font-size="9">Go Core (user/obs/chess)</text>
+      <rect x="195" y="62" width="460" height="14" fill="#e2e8f0" rx="3"/>
+      <rect x="195" y="62" width="428" height="14" fill="#334155" rx="3"/>
+      <text x="665" y="73" font-family="Arial" font-size="9">90.2&ndash;98.0%</text>
+
+      <text x="20" y="100" font-family="Arial" font-size="9.5" font-weight="bold">Web src/lib (Vitest V8)</text>
+      <rect x="195" y="88" width="460" height="16" fill="#e2e8f0" rx="3"/>
+      <rect x="195" y="88" width="303" height="16" fill="#0f172a" rx="3"/>
+      <text x="665" y="100" font-family="Arial" font-size="9.5" font-weight="bold">65.9%</text>
+
+      <text x="20" y="126" font-family="Arial" font-size="9">Web API Client (client.ts)</text>
+      <rect x="195" y="114" width="460" height="14" fill="#e2e8f0" rx="3"/>
+      <rect x="195" y="114" width="412" height="14" fill="#334155" rx="3"/>
+      <text x="665" y="125" font-family="Arial" font-size="9">89.5%</text>
+
+      <text x="20" y="152" font-family="Arial" font-size="9.5" font-weight="bold">Flutter App (LCOV Lines)</text>
+      <rect x="195" y="140" width="460" height="16" fill="#e2e8f0" rx="3"/>
+      <rect x="195" y="140" width="289" height="16" fill="#0f172a" rx="3"/>
+      <text x="665" y="152" font-family="Arial" font-size="9.5" font-weight="bold">62.8%</text>
+
+      <text x="20" y="176" font-family="Arial" font-size="9">Flutter Engine &amp; 5 Widgets</text>
+      <rect x="195" y="164" width="460" height="14" fill="#e2e8f0" rx="3"/>
+      <rect x="195" y="164" width="454" height="14" fill="#334155" rx="3"/>
+      <text x="665" y="175" font-family="Arial" font-size="9">98.8&ndash;100%</text>
+    </svg>
+    <div class="figure-caption">Figure 5.1: Verified Multi-Stack Code Coverage Distribution</div>
+  </div>
+
+  <div class="table-caption">Table 5.1: Go Backend Package-Level Statement Coverage (<code>go test -cover ./...</code>)</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Package</th><th>Cov %</th><th>Package</th><th>Cov %</th><th>Package</th><th>Cov %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>internal/user</code></td><td>98.0%</td><td><code>internal/external</code></td><td>87.5%</td><td><code>internal/auth</code></td><td>75.7%</td></tr>
+      <tr><td><code>internal/observability</code></td><td>95.0%</td><td><code>internal/storage</code></td><td>82.1%</td><td><code>internal/websocket</code></td><td>74.5%</td></tr>
+      <tr><td><code>internal/openings</code></td><td>93.8%</td><td><code>internal/puzzle</code></td><td>79.1%</td><td><code>internal/engine</code></td><td>72.6%</td></tr>
+      <tr><td><code>internal/rating</code></td><td>90.3%</td><td><code>internal/game</code></td><td>77.8%</td><td><code>cmd/engine-service</code></td><td>72.0%</td></tr>
+      <tr><td><code>internal/chess</code></td><td>90.2%</td><td><code>internal/review</code></td><td>75.9%</td><td><code>internal/email</code></td><td>69.3%</td></tr>
+      <tr><td><code>internal/matchmaking</code></td><td>89.5%</td><td><code>internal/friend</code></td><td>88.5%</td><td><code>internal/http</code></td><td>66.9%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="table-caption">Table 5.2: Web &amp; Flutter Summary Coverage Breakdown</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Stack &amp; Suite</th><th>Pass Rate</th><th>Overall Coverage</th><th>High-Coverage Modules</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Web (Vitest V8)</strong></td><td>36/36 (6 files)</td><td>65.9% statements (<code>src/lib</code>)</td><td><code>utils.ts</code>, <code>pieces.ts</code>, <code>game.ts</code>, <code>preferences.ts</code> (100%); <code>client.ts</code> (89.5%)</td></tr>
+      <tr><td><strong>Flutter (LCOV)</strong></td><td>28/28 tests</td><td>62.8% (2,175 / 3,466 lines)</td><td><code>game_archive.dart</code>, <code>eval_bar.dart</code>, <code>navigation_dock.dart</code>, <code>confirm_dialog.dart</code> (100%); <code>engine.dart</code> (98.8%)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="table-caption">Table 5.2b: Complete Flutter App File-Level LCOV Coverage (28/28 Tests Passing)</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Dart Source File</th><th>Lines Hit / Total</th><th>Coverage %</th><th>Dart Source File</th><th>Lines Hit / Total</th><th>Coverage %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>chess/game_archive.dart</code></td><td>48 / 48</td><td>100.0%</td><td><code>api/api_client.dart</code></td><td>100 / 117</td><td>85.5%</td></tr>
+      <tr><td><code>widgets/app_icon.dart</code></td><td>53 / 53</td><td>100.0%</td><td><code>screens/pass_and_play_screen.dart</code></td><td>195 / 244</td><td>79.9%</td></tr>
+      <tr><td><code>widgets/confirm_dialog.dart</code></td><td>17 / 17</td><td>100.0%</td><td><code>audio/sounds.dart</code></td><td>39 / 52</td><td>75.0%</td></tr>
+      <tr><td><code>widgets/eval_bar.dart</code></td><td>38 / 38</td><td>100.0%</td><td><code>screens/bot_game_screen.dart</code></td><td>163 / 240</td><td>67.9%</td></tr>
+      <tr><td><code>widgets/navigation_dock.dart</code></td><td>40 / 40</td><td>100.0%</td><td><code>widgets/chess_board.dart</code></td><td>91 / 135</td><td>67.4%</td></tr>
+      <tr><td><code>chess/engine.dart</code></td><td>85 / 86</td><td>98.8%</td><td><code>theme/app_theme.dart</code></td><td>2 / 3</td><td>66.7%</td></tr>
+      <tr><td><code>chess/models.dart</code></td><td>21 / 22</td><td>95.5%</td><td><code>screens/home_screen.dart</code></td><td>1021 / 2071</td><td>49.3%</td></tr>
+      <tr><td><code>websocket/game_socket.dart</code></td><td>33 / 36</td><td>91.7%</td><td><code>screens/game_screen.dart</code></td><td>229 / 264</td><td>86.7%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="table-caption">Table 5.2c: Complete Web <code>src/lib/</code> Vitest V8 Coverage (36/36 Tests Passing)</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>TypeScript Module</th><th>Stmts %</th><th>Lines %</th><th>TypeScript Module</th><th>Stmts %</th><th>Lines %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>lib/utils.ts</code></td><td>100.0%</td><td>100.0%</td><td><code>lib/stores/localGames.ts</code></td><td>76.19%</td><td>83.33%</td></tr>
+      <tr><td><code>lib/chess/pieces.ts</code></td><td>100.0%</td><td>100.0%</td><td><code>lib/chess/engine.ts</code></td><td>73.45%</td><td>74.80%</td></tr>
+      <tr><td><code>lib/stores/game.ts</code></td><td>100.0%</td><td>100.0%</td><td><code>lib/config.ts</code></td><td>82.50%</td><td>93.54%</td></tr>
+      <tr><td><code>lib/stores/preferences.ts</code></td><td>100.0%</td><td>100.0%</td><td><code>lib/stores/auth.ts</code></td><td>79.16%</td><td>80.95%</td></tr>
+      <tr><td><code>lib/api/client.ts</code></td><td>89.47%</td><td>90.64%</td><td><code>lib/audio/sounds.ts</code></td><td>25.50%</td><td>25.38%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.3 Representative System Test Cases &amp; Remediated Defects</h2>
+  <div class="table-caption">Table 5.3: Representative Multi-Stack Verification Test Cases</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Target Subsystem</th><th>Test Scenario &amp; Assertion</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>TC-01</strong></td><td>Go Chess Engine</td><td>Perft &amp; FIDE rules: en-passant pin, castling through check, 50/75-move draw</td><td>PASS</td></tr>
+      <tr><td><strong>TC-02</strong></td><td>Go Auth &amp; Mailer</td><td>OTP Redis lifecycle, attempt limit, Resend HTTP 200/400, STARTTLS SMTP, XSS escape</td><td>PASS</td></tr>
+      <tr><td><strong>TC-03</strong></td><td>Go WebSocket Hub</td><td>Live WS dial with ticket, spectator move rejection, draw offer/accept, resign</td><td>PASS</td></tr>
+      <tr><td><strong>TC-04</strong></td><td>Web API Client</td><td>All REST endpoints + HTTP 401 single-flight token refresh recovery</td><td>PASS</td></tr>
+      <tr><td><strong>TC-05</strong></td><td>Flutter UI &amp; Archive</td><td>Logged-in Profile/Leaderboard render (zero overflow), promotion, GameArchive reload</td><td>PASS</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Defects Discovered &amp; Remediated During Audit</h3>
+  <ol>
+    <li><strong>HTML Injection Risk in OTP Verification Emails (<code>internal/email/mailer.go</code>):</strong> Raw usernames interpolated directly into OTP HTML emails were remediated using <code>html.EscapeString</code>.</li>
+    <li><strong>Global Leaderboard Modal Vertical Overflow (<code>apps/app/lib/screens/home_screen.dart</code>):</strong> Logged-in widget tests uncovered an 18&nbsp;px <code>RenderFlex</code> bottom overflow in the Global Leaderboard modal on compact viewports; fixed by wrapping the modal <code>Column</code> in <code>SingleChildScrollView</code>.</li>
+    <li><strong>Volatile Local Match History (<code>apps/app/lib/chess/game_archive.dart</code>):</strong> Offline games previously vanished across app restarts; added JSON serialization and <code>SharedPreferences</code> persistence via <code>GameArchive.init()</code>.</li>
+    <li><strong>Headless Audio Plugin Crash (<code>apps/app/lib/audio/sounds.dart</code>):</strong> Eager <code>AudioPlayer()</code> instantiation threw <code>MissingPluginException</code> during headless test execution; refactored to lazy initialization via <code>_ensurePlayer()</code>.</li>
+  </ol>
+
+  <h3>5.4 Isolation Test Harnesses &amp; Reproducibility</h3>
+  <p>
+    Every automated check in Chapter 5 executes reproducibly offline without external cloud credentials. Go repository suites use MongoDB&rsquo;s <code>mongo/integration/mtest</code> mock driver responses, while <code>auth</code> and <code>email</code> tests spawn ephemeral in-process TCP listeners speaking RESP (Redis) and STARTTLS SMTP protocols. Storage tests spin up an <code>httptest.Server</code> emulating S3 PUT/GET/DELETE object operations. On the client tier, Flutter tests inject an offline <code>ScreenMockHttpAdapter</code> into <code>ApiClient().dioClient</code> and an in-memory <code>FakeGameSocketClient</code> into <code>GameScreen</code>, while Web tests stub <code>globalThis.fetch</code> under <code>happy-dom</code>.
+  </p>
+</div>
+
+<!-- ==================== CHAPTER 6: OPERATIONS & OBSERVABILITY ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 6: Operations, Deployment &amp; Observability</h1>
+
+  <h2>6.1 Universal Lifecycle Orchestrator (<code>./script.sh</code>)</h2>
+  <p>
+    Managing a polyglot repository spanning Go, Node.js/SvelteKit, Rust/Tauri, Flutter, and Docker requires standardized automation. ChessPasant exposes a single POSIX entrypoint (<code>script.sh</code>) delegating to specialized scripts in <code>scripts/</code>.
+  </p>
+  <div class="table-caption">Table 6.1: Verified <code>./script.sh</code> Lifecycle Commands</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Command</th><th>Delegated Action &amp; Verified Outcome</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>./script.sh check</code></td><td>Executes <code>go vet</code> and <code>svelte-check</code> (Verified: 0 errors, 0 warnings)</td></tr>
+      <tr><td><code>./script.sh test</code></td><td>Runs Go backend tests and Web Vitest suite (Verified: PASS)</td></tr>
+      <tr><td><code>./script.sh build</code></td><td>Builds Go server binary and SvelteKit production bundle (Verified: Exit 0)</td></tr>
+      <tr><td><code>./script.sh app check|test</code></td><td>Runs <code>flutter analyze</code> (0 issues) and 28/28 Flutter tests (Verified: PASS)</td></tr>
+      <tr><td><code>./script.sh envi|dev|engine</code></td><td>Manages Docker MongoDB/Redis services, dev servers, and standalone Stockfish microservice</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.2 Production Secrets Validation &amp; Observability</h2>
+  <p>
+    On startup, <code>cmd/server/main.go</code> invokes <code>validateSecretsConfig</code> to enforce distinct, minimum-length cryptographic keys for <code>JWT_ACCESS_SECRET</code>, <code>JWT_REFRESH_SECRET</code>, and <code>ADMIN_SECRET</code> (strictly &ge; 32 characters in production). During runtime, the Go backend exposes Prometheus-format telemetry at <code>/metrics</code> and <code>/api/v1/metrics</code> alongside structured JSON application logs (<code>internal/observability</code>), tracking active WebSocket rooms, active connections, HTTP status distributions, and engine evaluation latencies.
+  </p>
+
+  <h2>6.3 Standalone Engine Microservice &amp; Maintenance CLIs</h2>
+  <p>
+    For compute-isolated deployments, <code>cmd/engine-service/main.go</code> packages the Stockfish 19 UCI pool behind an authenticated HTTP server exposing <code>GET /health</code>, <code>POST /evaluate</code>, <code>POST /bot-move</code>, and <code>POST /review</code> (protected via <code>X-Engine-Secret</code> or <code>Authorization: Bearer</code>). Administrative maintenance is supported by <code>cmd/clean-users/main.go</code>, which safely counts and purges test user collections from MongoDB under explicit operator invocation.
+  </p>
+
+  <div class="page-break"></div>
+  <h2>6.4 CI/CD Automation (<code>.github/workflows/</code>)</h2>
+  <p>
+    Continuous Integration and Continuous Deployment are automated via GitHub Actions in <code>.github/workflows/ci-cd.yml</code> and <code>native-release.yml</code> on every push or pull request targeting <code>main</code>:
+  </p>
+  <ul>
+    <li><strong><code>backend-ci</code> Job:</strong> Provisions Go 1.24 on <code>ubuntu-22.04</code>, caches <code>go.sum</code>, executes <code>go vet ./...</code> static analysis, and runs the complete <code>go test -v ./...</code> suite.</li>
+    <li><strong><code>web-ci</code> Job:</strong> Provisions Node 20, installs locked npm dependencies (<code>npm ci</code>), validates TypeScript/Svelte diagnostics (<code>npm run check</code>), runs Vitest suites (<code>npm run test</code>), compiles production static assets (<code>vite build</code>), and uploads the <code>web-build</code> artifact.</li>
+    <li><strong><code>deploy-production</code> &amp; <code>native-release.yml</code>:</strong> Compiles a static Linux AMD64 Go binary (<code>CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags=&quot;-s -w&quot;</code>) and deploys backend + frontend artifacts over SSH to the production VPS (<code>https://chess.yogeshmallik.in</code>), while <code>native-release.yml</code> builds cross-platform desktop/mobile binaries.</li>
+  </ul>
+
+  <h2>6.5 Three-Server Deployment, Load Balancer &amp; Scalability Architecture</h2>
+  <p>
+    To prevent heavy Stockfish 19 searches or database I/O from degrading live Blitz WebSocket latency, ChessPasant cleanly separates into a <strong>Load-Balanced 3-Server Distributed Topology</strong> (Figure 6.1):
+  </p>
+  <div class="figure-box">
+    <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="760" height="220" fill="#ffffff"/>
+      <rect x="20" y="75" width="135" height="65" rx="6" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+      <text x="87" y="102" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Load Balancer /</text>
+      <text x="87" y="118" text-anchor="middle" font-family="Arial" font-size="9.5">TLS Proxy (Nginx/Caddy)</text>
+
+      <line x1="155" y1="95" x2="215" y2="55" stroke="#0f172a" stroke-width="1.3"/>
+      <line x1="155" y1="120" x2="215" y2="160" stroke="#0f172a" stroke-width="1.3"/>
+
+      <!-- Server 1: App Cluster -->
+      <rect x="215" y="20" width="190" height="75" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="310" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Server 1: Go App Replica A</text>
+      <text x="310" y="59" text-anchor="middle" font-family="Arial" font-size="8.5">HTTP REST + WS Hub + FIDE</text>
+      <text x="310" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">Static SPA + Trusted Proxy CIDR</text>
+
+      <rect x="215" y="125" width="190" height="75" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="310" y="147" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Server 1b: Go App Replica B</text>
+      <text x="310" y="164" text-anchor="middle" font-family="Arial" font-size="8.5">HTTP REST + WS Hub + FIDE</text>
+      <text x="310" y="179" text-anchor="middle" font-family="Arial" font-size="8.5">Synced via Redis Pub/Sub</text>
+
+      <line x1="405" y1="57" x2="475" y2="57" stroke="#0f172a" stroke-width="1.3"/>
+      <line x1="405" y1="162" x2="475" y2="162" stroke="#0f172a" stroke-width="1.3"/>
+      <line x1="405" y1="75" x2="475" y2="145" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2"/>
+
+      <!-- Server 2: Data Tier -->
+      <rect x="475" y="20" width="265" height="75" rx="6" fill="#fff7ed" stroke="#9a3412" stroke-width="1.4"/>
+      <text x="607" y="42" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#7c2d12">Server 2: Data &amp; Storage Plane</text>
+      <text x="607" y="59" text-anchor="middle" font-family="Arial" font-size="8.5">MongoDB 7 (Users, Games, Ratings)</text>
+      <text x="607" y="74" text-anchor="middle" font-family="Arial" font-size="8.5">Redis 7 (Pub/Sub, OTP) + MinIO/S3</text>
+
+      <!-- Server 3: Engine Tier -->
+      <rect x="475" y="125" width="265" height="75" rx="6" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4"/>
+      <text x="607" y="147" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold">Server 3: Engine Compute Node</text>
+      <text x="607" y="164" text-anchor="middle" font-family="Arial" font-size="8.5">cmd/engine-service (:8081)</text>
+      <text x="607" y="179" text-anchor="middle" font-family="Arial" font-size="8.5">Stockfish 19 UCI Pool (X-Engine-Secret)</text>
+    </svg>
+    <div class="figure-caption">Figure 6.1: Three-Server Distributed Deployment &amp; Load-Balanced Scalability Topology</div>
+  </div>
+  <ul>
+    <li><strong>Horizontal WebSocket Fan-Out:</strong> Multiple Go application replicas sit behind the TLS reverse-proxy load balancer. Any move committed on Replica A publishes to Redis <code>game:events:*</code>, instantly reaching players or spectators connected to Replica B.</li>
+    <li><strong>CPU-Isolated Engine Scaling:</strong> Stockfish 19 analysis scales independently on Server 3 (<code>cmd/engine-service</code>), while casual bot sparring offloads directly to client-side Stockfish WASM.</li>
+    <li><strong>Stateless Auth &amp; Asset Offloading:</strong> JWT validation requires zero database lookups on normal requests (only checking Redis revocation), and avatar media offloads cleanly to MinIO/S3 object storage.</li>
+  </ul>
+</div>
+
+<!-- ==================== CHAPTER 7: CONCLUSION & FUTURE SCOPE ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">Chapter 7: Conclusion &amp; Future Scope</h1>
+
+  <h2>7.1 Conclusion</h2>
+  <p>
+    <strong>ChessPasant</strong> demonstrates that an enterprise-grade, strict server-authoritative chess platform with unrestricted Stockfish 19 CAPS analysis and true multiplatform native reach can be engineered cleanly within a lightweight open-source monorepo. By combining a pure-Go FIDE rules engine, mutex-guarded room concurrency, lag-compensated clocks, Redis-backed OTP/JWT security, and cohesive SvelteKit and Flutter clients, the system eliminates client tampering while preserving fluid player ergonomics. Automated multi-stack verification across Go (76.0%), Web (65.9% in <code>src/lib</code>), and Flutter (62.8%) validated core reliability and surfaced concrete security, persistence, and UI layout improvements prior to final delivery.
+  </p>
+
+  <h2>7.2 Architectural Trade-Offs &amp; Lessons Learned</h2>
+  <p>
+    Building a polyglot platform highlighted important engineering trade-offs. Implementing FIDE chess validation natively in Go eliminated external process overhead per move, at the cost of maintaining dual move-generation engines (Go on the server, <code>chess.js</code> on Web, and Dart <code>ChessEngine</code> on Flutter) verified against identical Perft baselines. Similarly, encapsulating Flutter&rsquo;s 5-tab navigation in a single <code>home_screen.dart</code> accelerated initial UI iteration, but later required dependency-injection hooks (<code>socketFactory</code>, mock <code>Dio</code> adapters) to achieve high automated widget coverage.
+  </p>
+
+  <h2>7.3 Future Scope</h2>
+  <ul>
+    <li><strong>Modularizing Flutter <code>home_screen.dart</code>:</strong> Splitting the 5-tab dashboard into standalone feature widgets with injected API providers to raise Flutter UI test coverage above 85%.</li>
+    <li><strong>Extracting Server Boot Wiring:</strong> Refactoring <code>cmd/server/main.go</code> into an injectable <code>setupApp()</code> builder for full end-to-end startup testing.</li>
+    <li><strong>Scheduled Swiss &amp; Arena Tournaments:</strong> Extending the matchmaking and Elo pipelines to support multi-round paired tournaments.</li>
+    <li><strong>Browser E2E Automation:</strong> Integrating Playwright tests for SvelteKit routes alongside containerized MongoDB/Redis CI pipelines.</li>
+  </ul>
+</div>
+
+<!-- ==================== REFERENCES & APPENDIX ==================== -->
+<div class="page-break">
+  <h1 class="chapter-title">References</h1>
+  <div class="citation">[1] F&eacute;d&eacute;ration Internationale des &Eacute;checs (FIDE), <em>FIDE Laws of Chess</em>, Taking effect 1 January 2023.</div>
+  <div class="citation">[2] T. Romstad, M. Costalba, and J. Kiiski, &ldquo;Stockfish: Strong Open-Source Chess Engine &amp; NNUE Evaluation,&rdquo; 2025. [Online]. Available: https://stockfishchess.org</div>
+  <div class="citation">[3] I. Fette and A. Melnikov, &ldquo;The WebSocket Protocol,&rdquo; IETF RFC 6455, Dec. 2011.</div>
+  <div class="citation">[4] A. Elo, <em>The Rating of Chessplayers, Past and Present</em>, New York, NY: Arco Publishing, 1978.</div>
+  <div class="citation">[5] M. Glickman, &ldquo;The Glicko System,&rdquo; Boston University Technical Report, 1995.</div>
+  <div class="citation">[6] A. A. A. Donovan and B. W. Kernighan, <em>The Go Programming Language</em>, Addison-Wesley, 2015.</div>
+  <div class="citation">[7] K. Chodorow, <em>MongoDB: The Definitive Guide</em>, 3rd ed., Sebastopol, CA: O&rsquo;Reilly Media, 2020.</div>
+  <div class="citation">[8] J. Carlson, <em>Redis in Action</em>, Shelter Island, NY: Manning Publications, 2013.</div>
+  <div class="citation">[9] M. Jones, J. Bradley, and N. Sakimura, &ldquo;JSON Web Token (JWT),&rdquo; IETF RFC 7519, May 2015.</div>
+  <div class="citation">[10] Google Flutter Team &amp; Svelte Contributors, <em>Flutter 3 &amp; SvelteKit 2 Technical Documentation</em>, 2025&ndash;2026.</div>
+  <div class="citation">[11] Gorilla Web Toolkit Authors, <em>Gorilla WebSocket Go Implementation of RFC 6455</em>, GitHub, 2025.</div>
+  <div class="citation">[12] Tauri Programme within The Commons Conservancy, <em>Tauri v2 Cross-Platform Desktop Architecture</em>, 2025.</div>
+  <div class="citation">[13] Prometheus Authors &amp; CNCF, <em>Prometheus Exposition Format &amp; Instrumentation Best Practices</em>, 2025.</div>
+
+  <div class="page-break"></div>
+  <h1 class="chapter-title">Appendix A: Complete REST &amp; WebSocket Contract</h1>
+  <table class="data-table">
+    <thead>
+      <tr><th>Domain</th><th>Method &amp; Endpoint</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Auth</strong></td><td><code>POST /api/v1/auth/register/send-otp</code></td><td>Initiate registration &amp; dispatch 6-digit OTP email</td></tr>
+      <tr><td><strong>Auth</strong></td><td><code>POST /api/v1/auth/register/verify-otp</code></td><td>Verify OTP &amp; issue initial JWT token pair</td></tr>
+      <tr><td><strong>Auth</strong></td><td><code>POST /api/v1/auth/{login,refresh,logout}</code></td><td>Authenticate, rotate refresh token, or revoke session</td></tr>
+      <tr><td><strong>Users</strong></td><td><code>GET /api/v1/users/me</code>, <code>PUT /api/v1/users/profile</code></td><td>Fetch authenticated user &amp; update bio/country</td></tr>
+      <tr><td><strong>Users</strong></td><td><code>POST /api/v1/users/avatar</code>, <code>GET /api/v1/storage/avatars/{file}</code></td><td>Upload validated image &amp; serve avatar asset</td></tr>
+      <tr><td><strong>External</strong></td><td><code>POST /api/v1/users/link-accounts</code>, <code>GET .../external-{stats,games}</code></td><td>Link &amp; fetch Chess.com / Lichess ratings &amp; games</td></tr>
+      <tr><td><strong>Matchmaking</strong></td><td><code>POST /api/v1/matchmaking/join</code>, <code>GET /status</code>, <code>POST /leave</code></td><td>Queue management &amp; Elo-window pairing</td></tr>
+      <tr><td><strong>Games</strong></td><td><code>POST /api/v1/games</code>, <code>GET /api/v1/games/{id,active,pgn}</code></td><td>Create/inspect live games &amp; export PGN</td></tr>
+      <tr><td><strong>Games</strong></td><td><code>POST /api/v1/games/{id}/{join,moves,resign,draw-*,claim-draw}</code></td><td>Execute authoritative moves &amp; game terminations</td></tr>
+      <tr><td><strong>Analysis</strong></td><td><code>POST /api/v1/chess/{legal-moves,move,bot-move}</code></td><td>Stateless rules, bot move &amp; evaluation</td></tr>
+      <tr><td><strong>Review</strong></td><td><code>POST /api/v1/analysis/{evaluate,review}</code>, <code>POST /games/{id}/review</code></td><td>Stockfish 19 FEN evaluation &amp; full CAPS review</td></tr>
+      <tr><td><strong>Puzzles</strong></td><td><code>GET /api/v1/puzzles/{daily,weekly,random,:id,hint,solution}</code></td><td>Fetch tactical puzzles, hints &amp; solutions</td></tr>
+      <tr><td><strong>Puzzles</strong></td><td><code>POST /api/v1/puzzles/{id}/solve</code></td><td>Validate puzzle ply &amp; update Puzzle Elo rating</td></tr>
+      <tr><td><strong>Social</strong></td><td><code>GET|POST /api/v1/friends</code>, <code>POST /friends/respond</code>, <code>DELETE /friends/{id}</code></td><td>Manage symmetric friendships &amp; pending requests</td></tr>
+      <tr><td><strong>Social</strong></td><td><code>GET|POST /api/v1/challenges</code>, <code>POST /challenges/{id}/{respond,cancel}</code></td><td>Issue, accept/decline, or cancel direct challenges</td></tr>
+      <tr><td><strong>WS</strong></td><td><code>POST /api/v1/ws/ticket</code>, <code>GET /ws/game/{id}?ticket=...</code></td><td>Issue single-use ticket &amp; upgrade to WebSocket room</td></tr>
+      <tr><td><strong>Ops</strong></td><td><code>GET /health</code>, <code>GET /metrics</code>, <code>GET /api/v1/{metrics,logs}</code></td><td>Health probe, Prometheus metrics &amp; JSON logs</td></tr>
+    </tbody>
+  </table>
+
+  <div class="block-title">Sample Authoritative WebSocket Broadcast &amp; Client Intent Payloads</div>
+  <div class="code-block">// 1. Client Move Intent (Client -&gt; Server)
+{ "type": "move", "from": "e2", "to": "e4", "promotion": "" }
+
+// 2. Authoritative Move Broadcast (Server -&gt; Room Clients)
+{
+  "type": "move",
+  "from": "e2", "to": "e4", "san": "e4",
+  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+  "whiteTimeMs": 300000, "blackTimeMs": 300000,
+  "turn": "black", "isCheck": false
+}
+
+// 3. Game Over Broadcast (Server -&gt; Room Clients)
+{
+  "type": "game_over",
+  "status": "finished",
+  "outcome": "checkmate",
+  "winner": "white",
+  "whiteRatingDiff": 14,
+  "blackRatingDiff": -14
+}</div>
+
+  <div class="page-break"></div>
+  <h1 class="chapter-title">Appendix B: Monorepo Structure &amp; Environment Keys</h1>
+  <div class="code-block">ChessPasant/
+├── script.sh                     # Universal POSIX lifecycle orchestrator
+├── scripts/                      # Modular dev, build, check, test, app, desktop scripts
+├── apps/
+│   ├── server/                   # Go 1.24 Backend + Stockfish Engine Microservice
+│   │   ├── cmd/{server,engine-service,clean-users}/
+│   │   └── internal/{auth,chess,email,engine,external,friend,game,http,
+│   │                 matchmaking,observability,openings,puzzle,rating,review,
+│   │                 storage,user,websocket}/
+│   ├── web/                      # SvelteKit 2 / Svelte 5 Web &amp; Tauri v2 Desktop Client
+│   └── app/                      # Flutter 3 / Dart 3 Native Cross-Platform Client
+└── docs/                         # Architectural specs, synopsis, and project report</div>
+
+  <div class="table-caption">Table B.1: Critical Server Environment Configuration Keys</div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Variable</th><th>Purpose &amp; Security Policy</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>MONGODB_URI</code>, <code>REDIS_URL</code></td><td>Primary database and ephemeral cache/PubSub connection URIs</td></tr>
+      <tr><td><code>JWT_ACCESS_SECRET</code>, <code>JWT_REFRESH_SECRET</code></td><td>Distinct HMAC signing secrets (&ge; 32 chars enforced in production)</td></tr>
+      <tr><td><code>ADMIN_SECRET</code>, <code>ENGINE_SECRET</code></td><td>Shared secrets authenticating admin resets and remote Stockfish calls</td></tr>
+      <tr><td><code>RESEND_API_KEY</code> / <code>SMTP_*</code></td><td>Multi-provider OTP email transport credentials</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>
