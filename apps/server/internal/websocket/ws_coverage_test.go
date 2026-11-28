@@ -100,8 +100,11 @@ func TestWebSocketTicketsAndHandlers(t *testing.T) {
 		t.Fatal("expected pong on c1.send")
 	}
 
-	// move
+	// move (legal + illegal error) & unknown message & claim_draw
 	c1.handleMessage(ClientMessage{Type: "move", From: "e2", To: "e4"})
+	c1.handleMessage(ClientMessage{Type: "move", From: "e2", To: "e5"})
+	c1.handleMessage(ClientMessage{Type: "unknown_type"})
+	c1.handleMessage(ClientMessage{Type: "claim_draw"})
 
 	// offer_draw + decline_draw
 	c1.handleMessage(ClientMessage{Type: "offer_draw"})
@@ -116,8 +119,10 @@ func TestWebSocketTicketsAndHandlers(t *testing.T) {
 	c1b := &Client{hub: hub, gameID: ag2.ID, userID: "u1", username: "alice", send: make(chan []byte, 16)}
 	c1b.handleMessage(ClientMessage{Type: "resign"})
 
-	// handlePlayerDisconnect
+	// handlePlayerDisconnect on both finished and active games
 	hub.handlePlayerDisconnect(ag2.ID, "u1", "alice")
+	agActive, _ := gSvc.CreateGame(p1, p2, game.TimeControl{InitialSeconds: 300, Increment: 0}, false)
+	hub.handlePlayerDisconnect(agActive.ID, "u1", "alice")
 
 	// Live WebSocket upgrade via httptest.NewServer (covers HandleWebSocket, readPump, writePump)
 	uRepo := &wsMockUserRepo{users: make(map[string]*user.User)}
