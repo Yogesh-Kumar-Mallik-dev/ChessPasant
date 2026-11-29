@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	_ "embed"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"html"
@@ -15,6 +17,9 @@ import (
 	"strings"
 	"time"
 )
+
+//go:embed logo.png
+var embeddedLogo []byte
 
 type Mailer interface {
 	SendVerificationOTP(ctx context.Context, toEmail, username, otp string) error
@@ -75,48 +80,49 @@ func (m *UniversalMailer) SendVerificationOTP(ctx context.Context, toEmail, user
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ChessPasant Email Verification</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #050811; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f1f5f9;">
-  <table role="presentation" width="100%%" border="0" cellspacing="0" cellpadding="0" style="background-color: #050811; padding: 40px 10px;">
+<body style="margin: 0; padding: 0; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #fafafa;">
+  <table role="presentation" width="100%%" border="0" cellspacing="0" cellpadding="0" style="background-color: #09090b; padding: 40px 10px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%%" style="max-width: 520px; background-color: #0b111e; border: 1px solid #162032; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.6);" cellpadding="0" cellspacing="0">
+        <table role="presentation" width="100%%" style="max-width: 520px; background-color: #18181b; border: 1px solid #27272a; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.6);" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="padding: 32px 32px 24px; text-align: center; border-bottom: 1px solid #162032;">
-              <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
-                Chess<span style="color: #38bdf8;">Pasant</span>
+            <td style="padding: 32px 32px 24px; text-align: center; border-bottom: 1px solid #27272a;">
+              <img src="cid:chesspasant-logo" alt="ChessPasant Logo" width="56" height="56" style="display: block; margin: 0 auto 12px; border-radius: 12px; border: 1px solid #3f3f46;" />
+              <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #fafafa; letter-spacing: -0.5px;">
+                ChessPasant
               </h1>
-              <p style="margin: 6px 0 0; font-size: 13px; color: #94a3b8;">
+              <p style="margin: 6px 0 0; font-size: 13px; color: #a1a1aa;">
                 Real-Time Competitive Chess Platform
               </p>
             </td>
           </tr>
           <tr>
             <td style="padding: 32px 32px 28px;">
-              <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #f8fafc;">
+              <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #fafafa;">
                 Welcome, %s!
               </h2>
-              <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.5; color: #cbd5e1;">
+              <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.5; color: #d4d4d8;">
                 Thank you for creating an account on ChessPasant. To verify your email address and activate your account, please enter the one-time code below:
               </p>
               
-              <div style="background-color: #050811; border: 1px solid #38bdf840; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 24px;">
-                <span style="font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #38bdf8; font-family: monospace;">
+              <div style="background-color: #09090b; border: 1px solid #3f3f46; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 24px;">
+                <span style="font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #fafafa; font-family: monospace;">
                   %s
                 </span>
-                <p style="margin: 8px 0 0; font-size: 12px; color: #94a3b8;">
+                <p style="margin: 8px 0 0; font-size: 12px; color: #a1a1aa;">
                   This code expires in <strong>10 minutes</strong>.
                 </p>
               </div>
 
-              <p style="margin: 0 0 8px; font-size: 13px; color: #64748b; line-height: 1.4;">
+              <p style="margin: 0 0 8px; font-size: 13px; color: #71717a; line-height: 1.4;">
                 If you did not attempt to register on ChessPasant, you can safely ignore or delete this email.
               </p>
             </td>
           </tr>
           <tr>
-            <td style="background-color: #080d17; padding: 20px 32px; text-align: center; border-top: 1px solid #162032;">
-              <p style="margin: 0; font-size: 11px; color: #475569;">
-                &copy; %d ChessPasant. High-Performance Chess Engine & Platform.
+            <td style="background-color: #121216; padding: 20px 32px; text-align: center; border-top: 1px solid #27272a;">
+              <p style="margin: 0; font-size: 11px; color: #71717a;">
+                &copy; %d ChessPasant. High-Performance Chess Engine &amp; Platform.
               </p>
             </td>
           </tr>
@@ -182,11 +188,25 @@ func (m *UniversalMailer) sendViaResend(ctx context.Context, from, toEmail, subj
 }
 
 func (m *UniversalMailer) sendViaSMTP(ctx context.Context, from, toEmail, subject, htmlBody, plainText string) error {
-	boundary := "CHESSNOVA_MULTIPART_BOUNDARY"
+	relatedBoundary := "CHESSPASANT_RELATED_BOUNDARY"
+	altBoundary := "CHESSPASANT_MULTIPART_BOUNDARY"
+	logoB64 := base64.StdEncoding.EncodeToString(embeddedLogo)
+	var wrappedLogo strings.Builder
+	for i := 0; i < len(logoB64); i += 76 {
+		end := i + 76
+		if end > len(logoB64) {
+			end = len(logoB64)
+		}
+		wrappedLogo.WriteString(logoB64[i:end])
+		wrappedLogo.WriteString("\r\n")
+	}
+
 	msg := fmt.Sprintf("From: %s\r\n"+
 		"To: %s\r\n"+
 		"Subject: %s\r\n"+
 		"MIME-Version: 1.0\r\n"+
+		"Content-Type: multipart/related; boundary=%s\r\n\r\n"+
+		"--%s\r\n"+
 		"Content-Type: multipart/alternative; boundary=%s\r\n\r\n"+
 		"--%s\r\n"+
 		"Content-Type: text/plain; charset=UTF-8\r\n\r\n"+
@@ -194,8 +214,20 @@ func (m *UniversalMailer) sendViaSMTP(ctx context.Context, from, toEmail, subjec
 		"--%s\r\n"+
 		"Content-Type: text/html; charset=UTF-8\r\n\r\n"+
 		"%s\r\n\r\n"+
+		"--%s--\r\n\r\n"+
+		"--%s\r\n"+
+		"Content-Type: image/png; name=\"logo.png\"\r\n"+
+		"Content-Transfer-Encoding: base64\r\n"+
+		"Content-ID: <chesspasant-logo>\r\n"+
+		"Content-Disposition: inline; filename=\"logo.png\"\r\n\r\n"+
+		"%s"+
 		"--%s--\r\n",
-		from, toEmail, subject, boundary, boundary, plainText, boundary, htmlBody, boundary)
+		from, toEmail, subject, relatedBoundary,
+		relatedBoundary, altBoundary,
+		altBoundary, plainText,
+		altBoundary, htmlBody,
+		altBoundary,
+		relatedBoundary, wrappedLogo.String(), relatedBoundary)
 
 	port := m.cfg.Port
 	if port == "" {

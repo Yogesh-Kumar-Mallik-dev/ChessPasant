@@ -39,11 +39,15 @@ class _HomeScreenState extends State<HomeScreen> {
     'puzzles': 400,
   };
   bool _isLoginMode = true;
+  bool _isOtpStep = false;
+  String _pendingOtpEmail = '';
   bool _obscurePassword = true;
   final TextEditingController _authUsernameCtrl = TextEditingController();
   final TextEditingController _authEmailCtrl = TextEditingController();
   final TextEditingController _authPasswordCtrl = TextEditingController();
+  final TextEditingController _authOtpCtrl = TextEditingController();
   String _authError = '';
+  String _authInfo = '';
 
   // Leaderboard Modal State
   bool _showLeaderboard = false;
@@ -170,6 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _authUsernameCtrl.dispose();
     _authEmailCtrl.dispose();
     _authPasswordCtrl.dispose();
+    _authOtpCtrl.dispose();
     super.dispose();
   }
 
@@ -198,6 +203,35 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _handleAuthSubmit() async {
+    if (_isOtpStep) {
+      final otp = _authOtpCtrl.text.trim();
+      if (otp.length != 6) {
+        setState(() => _authError = 'Please enter the 6-digit verification code.');
+        return;
+      }
+      setState(() {
+        _isAuthLoading = true;
+        _authError = '';
+      });
+      try {
+        await ApiClient().verifyRegistrationOtp(_pendingOtpEmail, otp);
+        setState(() {
+          _isOtpStep = false;
+          _pendingOtpEmail = '';
+          _authInfo = '';
+        });
+        _authOtpCtrl.clear();
+        _authPasswordCtrl.clear();
+        await _loadAuthProfile();
+        SoundEffects().playGameStart();
+      } catch (e) {
+        setState(() => _authError = ApiClient.extractErrorMessage(e));
+      } finally {
+        setState(() => _isAuthLoading = false);
+      }
+      return;
+    }
+
     final username = _authUsernameCtrl.text.trim();
     final password = _authPasswordCtrl.text.trim();
     final email = _authEmailCtrl.text.trim();
@@ -210,19 +244,51 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _isAuthLoading = true;
       _authError = '';
+      _authInfo = '';
     });
 
     try {
       if (_isLoginMode) {
         await ApiClient().login(username, password);
+        await _loadAuthProfile();
+        _authPasswordCtrl.clear();
+        SoundEffects().playGameStart();
       } else {
-        await ApiClient().register(username, email, password);
+        final res = await ApiClient().register(username, email, password);
+        if (ApiClient().isAuthenticated) {
+          await _loadAuthProfile();
+          _authPasswordCtrl.clear();
+          SoundEffects().playGameStart();
+        } else {
+          setState(() {
+            _isOtpStep = true;
+            _pendingOtpEmail = (res['email'] ?? email).toString();
+            _authInfo = (res['message'] ?? 'Verification code sent to your email.').toString();
+            _authOtpCtrl.clear();
+          });
+        }
       }
-      await _loadAuthProfile();
-      _authPasswordCtrl.clear();
-      SoundEffects().playGameStart();
     } catch (e) {
-      setState(() => _authError = e.toString().replaceAll('Exception: ', ''));
+      setState(() => _authError = ApiClient.extractErrorMessage(e));
+    } finally {
+      setState(() => _isAuthLoading = false);
+    }
+  }
+
+  Future<void> _handleResendOtp() async {
+    if (_pendingOtpEmail.isEmpty) return;
+    setState(() {
+      _isAuthLoading = true;
+      _authError = '';
+      _authInfo = '';
+    });
+    try {
+      final res = await ApiClient().resendRegistrationOtp(_pendingOtpEmail);
+      setState(() {
+        _authInfo = (res['message'] ?? 'A new verification code has been sent.').toString();
+      });
+    } catch (e) {
+      setState(() => _authError = ApiClient.extractErrorMessage(e));
     } finally {
       setState(() => _isAuthLoading = false);
     }
@@ -3953,7 +4019,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // Title & Subtitle
                   Text(
-                    _isLoginMode ? 'Welcome Back' : 'Create Account',
+                    _isOtpStep
+                        ? 'Verify Your Email'
+                        : (_isLoginMode ? 'Welcome Back' : 'Create Account'),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
@@ -3963,137 +4031,111 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _isLoginMode
-                        ? 'Sign in to sync your official Elo, rated games, and tactical progression.'
-                        : 'Join the zero-latency chess arena with official ratings.',
+                    _isOtpStep
+                        ? 'Enter the 6-digit verification code sent to $_pendingOtpEmail.'
+                        : (_isLoginMode
+                            ? 'Sign in to sync your official Elo, rated games, and tactical progression.'
+                            : 'Join the zero-latency chess arena with official ratings.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 12, color: AppColors.textMuted, height: 1.3),
                   ),
                   const SizedBox(height: 16),
 
-                  // Value Proposition Pills
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _authFeaturePill('zap', '0ms Moves'),
-                      _authFeaturePill('trophy', 'Official Elo'),
-                      _authFeaturePill('puzzle', 'Daily Tactics'),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Segmented Switcher (Sign In vs Create Account)
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfacePanel,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
+                  if (!_isOtpStep) ...[
+                    // Value Proposition Pills
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
                       children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => setState(() {
-                              _isLoginMode = true;
-                              _authError = '';
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              decoration: BoxDecoration(
-                                color: _isLoginMode ? AppColors.textPrimary : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Sign In',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                    color: _isLoginMode ? AppColors.background : AppColors.textMuted,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => setState(() {
-                              _isLoginMode = false;
-                              _authError = '';
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              decoration: BoxDecoration(
-                                color: !_isLoginMode ? AppColors.textPrimary : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Create Account',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                    color: !_isLoginMode ? AppColors.background : AppColors.textMuted,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                        _authFeaturePill('zap', '0ms Moves'),
+                        _authFeaturePill('trophy', 'Official Elo'),
+                        _authFeaturePill('puzzle', 'Daily Tactics'),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 18),
+                    const SizedBox(height: 20),
 
-                  // Username Input
-                  TextField(
-                    controller: _authUsernameCtrl,
-                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                    decoration: InputDecoration(
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: AppIcon(name: 'user', size: 16, color: AppColors.textMuted),
-                      ),
-                      labelText: 'Username',
-                      hintText: 'Enter your player handle',
-                      labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.5), fontSize: 13),
-                      filled: true,
-                      fillColor: AppColors.surfacePanel,
-                      border: OutlineInputBorder(
+                    // Segmented Switcher (Sign In vs Create Account)
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfacePanel,
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        border: Border.all(color: AppColors.border),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.5),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setState(() {
+                                _isLoginMode = true;
+                                _isOtpStep = false;
+                                _authError = '';
+                                _authInfo = '';
+                              }),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: _isLoginMode ? AppColors.textPrimary : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    'Sign In',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: _isLoginMode ? AppColors.background : AppColors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setState(() {
+                                _isLoginMode = false;
+                                _isOtpStep = false;
+                                _authError = '';
+                                _authInfo = '';
+                              }),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: !_isLoginMode ? AppColors.textPrimary : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    'Create Account',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: !_isLoginMode ? AppColors.background : AppColors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 18),
 
-                  // Email Input (if register)
-                  if (!_isLoginMode) ...[
-                    const SizedBox(height: 12),
+                    // Username Input
                     TextField(
-                      controller: _authEmailCtrl,
-                      keyboardType: TextInputType.emailAddress,
+                      controller: _authUsernameCtrl,
                       style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
                       decoration: InputDecoration(
                         prefixIcon: const Padding(
                           padding: EdgeInsets.all(12),
-                          child: AppIcon(name: 'mail', size: 16, color: AppColors.textMuted),
+                          child: AppIcon(name: 'user', size: 16, color: AppColors.textMuted),
                         ),
-                        labelText: 'Email Address',
-                        hintText: 'player@example.com',
+                        labelText: 'Username',
+                        hintText: 'Enter your player handle',
                         labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
                         hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.5), fontSize: 13),
                         filled: true,
@@ -4112,49 +4154,145 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
-                  ],
 
-                  const SizedBox(height: 12),
-
-                  // Password Input with Visibility Toggle
-                  TextField(
-                    controller: _authPasswordCtrl,
-                    obscureText: _obscurePassword,
-                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                    decoration: InputDecoration(
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: AppIcon(name: 'lock', size: 16, color: AppColors.textMuted),
-                      ),
-                      suffixIcon: IconButton(
-                        icon: AppIcon(
-                          name: _obscurePassword ? 'eye' : 'eye-off',
-                          size: 18,
-                          color: AppColors.textMuted,
+                    // Email Input (if register)
+                    if (!_isLoginMode) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _authEmailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                        decoration: InputDecoration(
+                          prefixIcon: const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: AppIcon(name: 'mail', size: 16, color: AppColors.textMuted),
+                          ),
+                          labelText: 'Email Address',
+                          hintText: 'player@example.com',
+                          labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                          hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.5), fontSize: 13),
+                          filled: true,
+                          fillColor: AppColors.surfacePanel,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.border),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.border),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.5),
+                          ),
                         ),
-                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                        tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       ),
-                      labelText: 'Password',
-                      hintText: '••••••••',
-                      labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.5), fontSize: 13),
-                      filled: true,
-                      fillColor: AppColors.surfacePanel,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.5),
+                    ],
+
+                    const SizedBox(height: 12),
+
+                    // Password Input with Visibility Toggle
+                    TextField(
+                      controller: _authPasswordCtrl,
+                      obscureText: _obscurePassword,
+                      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                      decoration: InputDecoration(
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: AppIcon(name: 'lock', size: 16, color: AppColors.textMuted),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: AppIcon(
+                            name: _obscurePassword ? 'eye' : 'eye-off',
+                            size: 18,
+                            color: AppColors.textMuted,
+                          ),
+                          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                          tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                        ),
+                        labelText: 'Password',
+                        hintText: '••••••••',
+                        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                        hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.5), fontSize: 13),
+                        filled: true,
+                        fillColor: AppColors.surfacePanel,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.5),
+                        ),
                       ),
                     ),
-                  ),
+                  ] else ...[
+                    // 6-Digit OTP Input
+                    TextField(
+                      controller: _authOtpCtrl,
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 10,
+                      ),
+                      decoration: InputDecoration(
+                        counterText: '',
+                        labelText: '6-Digit Verification Code',
+                        hintText: '000000',
+                        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                        hintStyle: TextStyle(
+                          color: AppColors.textMuted.withValues(alpha: 0.35),
+                          fontSize: 24,
+                          letterSpacing: 10,
+                        ),
+                        filled: true,
+                        fillColor: AppColors.surfacePanel,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.5),
+                        ),
+                      ),
+                    ),
+                    if (_authInfo.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfacePanel,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            const AppIcon(name: 'mail', size: 14, color: AppColors.textPrimary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _authInfo,
+                                style: const TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
 
                   // Error Banner
                   if (_authError.isNotEmpty) ...[
@@ -4205,39 +4343,72 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 const SizedBox(width: 10),
                                 Text(
-                                  _isLoginMode ? 'Signing In...' : 'Creating Account...',
+                                  _isOtpStep
+                                      ? 'Verifying Code...'
+                                      : (_isLoginMode ? 'Signing In...' : 'Creating Account...'),
                                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.background),
                                 ),
                               ],
                             )
                           : Text(
-                              _isLoginMode ? 'Sign In' : 'Create Free Account',
+                              _isOtpStep
+                                  ? 'Verify & Create Account'
+                                  : (_isLoginMode ? 'Sign In' : 'Create Free Account'),
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                     ),
                   ),
                   const SizedBox(height: 14),
 
-                  // Toggle Text Link
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        _isLoginMode ? "Don't have an account?" : "Already have an account?",
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _isLoginMode = !_isLoginMode;
-                          _authError = '';
-                        }),
-                        child: Text(
-                          _isLoginMode ? 'Create one free' : 'Sign In',
-                          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 12),
+                  // Toggle / OTP Secondary Actions
+                  if (_isOtpStep)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: _isAuthLoading ? null : _handleResendOtp,
+                          child: const Text(
+                            'Resend Code',
+                            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 12),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                        TextButton(
+                          onPressed: _isAuthLoading
+                              ? null
+                              : () => setState(() {
+                                    _isOtpStep = false;
+                                    _authError = '';
+                                    _authInfo = '';
+                                  }),
+                          child: const Text(
+                            'Back to Sign Up',
+                            style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.bold, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          _isLoginMode ? "Don't have an account?" : "Already have an account?",
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        ),
+                        TextButton(
+                          onPressed: () => setState(() {
+                            _isLoginMode = !_isLoginMode;
+                            _isOtpStep = false;
+                            _authError = '';
+                            _authInfo = '';
+                          }),
+                          child: Text(
+                            _isLoginMode ? 'Create one free' : 'Sign In',
+                            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

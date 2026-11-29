@@ -51,6 +51,37 @@ class ApiClient {
   bool get isAuthenticated => _authToken != null && _authToken!.isNotEmpty;
   Dio get dioClient => _dio;
 
+  static String extractErrorMessage(Object error) {
+    if (error is DioException) {
+      final status = error.response?.statusCode;
+      final data = error.response?.data;
+      String? code;
+      String? msg;
+      if (data is Map) {
+        final errObj = data['error'];
+        if (errObj is Map) {
+          code = errObj['code']?.toString();
+          msg = errObj['message']?.toString();
+        }
+        msg ??= data['message']?.toString();
+      }
+      if (status == 409 || code == 'USER_EXISTS') {
+        return 'Account already exists with this username or email. Please sign in instead.';
+      }
+      if (msg != null && msg.trim().isNotEmpty) {
+        return msg.trim();
+      }
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
+        return 'Connection timed out. Please check your internet connection.';
+      }
+      if (error.type == DioExceptionType.connectionError) {
+        return 'Unable to reach server. Please try again.';
+      }
+    }
+    return error.toString().replaceAll('Exception: ', '');
+  }
+
   // Authentication
   Future<Map<String, dynamic>> login(String username, String password) async {
     final res = await _dio.post('/auth/login', data: {
@@ -80,6 +111,28 @@ class ApiClient {
       await setAuthToken(token.toString());
     }
     return res.data;
+  }
+
+  Future<Map<String, dynamic>> verifyRegistrationOtp(
+      String email, String otp) async {
+    final res = await _dio.post('/auth/register/verify-otp', data: {
+      'email': email,
+      'otp': otp,
+    });
+    final token = res.data['tokens']?['accessToken'] ??
+        res.data['token'] ??
+        res.data['accessToken'];
+    if (token != null) {
+      await setAuthToken(token.toString());
+    }
+    return res.data;
+  }
+
+  Future<Map<String, dynamic>> resendRegistrationOtp(String email) async {
+    final res = await _dio.post('/auth/register/resend-otp', data: {
+      'email': email,
+    });
+    return Map<String, dynamic>.from(res.data);
   }
 
   Future<void> logout() async {
