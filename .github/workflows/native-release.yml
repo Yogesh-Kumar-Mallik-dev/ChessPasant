@@ -107,12 +107,13 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.47.8'
           cache: true
 
       - name: Configure Android SDK in Flutter
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;34.0.0" "cmake;3.22.1" || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "platforms;android-35" "build-tools;35.0.0" "build-tools;34.0.0" "cmake;3.22.1" || true
           flutter config --android-sdk "$ANDROID_HOME"
           FLUTTER_DIR=$(dirname $(dirname $(which flutter)))
           mkdir -p apps/app/android
